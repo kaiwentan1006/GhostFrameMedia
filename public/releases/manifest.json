@@ -1,10 +1,10 @@
 {
   "version": "0.6.0",
-  "released": "2025-12-08",
+  "released": "2026-12-08",
   "installer_path": "/downloads/GhostFrame-Setup.exe",
-  "installer_url": "https://ghostframe.media/downloads/GhostFrame-Setup.exe",
-  "download_url": "https://ghostframe.media/downloads/GhostFrame-Setup.exe",
-  "sha256": "",
+  "installer_url": "https://www.ghostframe.media/downloads/GhostFrame-Setup.exe",
+  "download_url": "https://www.ghostframe.media/downloads/GhostFrame-Setup.exe",
+  "sha256": "adbee99828f03e362e50a3400e0872b797079f2dff95dc91ee9e76ca799d8126",
   "min_version": "0.5.0",
   "release_notes": ""
 }
