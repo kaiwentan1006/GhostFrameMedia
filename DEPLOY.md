@@ -8,7 +8,7 @@ Repository: **[GhostFrameMedia](https://github.com/kaiwentan1006/GhostFrameMedia
 | Apex | https://ghostframe.media → redirect to **www** in Render (recommended) |
 | Render default | https://ghostframe.onrender.com |
 
-Set **`SITE_URL=https://www.ghostframe.media`** on every production build so `robots.txt`, sitemap, and canonical tags use **www** (must match the URL you use in the browser and Search Console).
+Set **`SITE_URL=https://www.ghostframe.media`** on Render (or delete `SITE_URL` — the build **forces www** even if apex is set). After every deploy, open `sitemap-index.xml` and confirm `<loc>https://www.ghostframe.media/...` not apex.
 
 ## 1. Render static site
 
