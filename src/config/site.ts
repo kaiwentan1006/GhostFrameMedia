@@ -4,6 +4,7 @@ export function siteOrigin(): string {
   return typeof s === "string" ? s.replace(/\/$/, "") : "";
 }
 
+/** Prefer release.ts `installerDownloadHref()` for the Windows installer. */
 export const appDownloadUrl =
   import.meta.env.PUBLIC_APP_DOWNLOAD_URL?.trim() ||
-  "/downloads/GhostFrame-portable-app.zip";
+  "/downloads/GhostFrame-Setup.exe";
