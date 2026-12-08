@@ -1,30 +1,5 @@
 ---
-const features = [
-  {
-    title: "Detector-aware pipeline",
-    body: "Local ONNX ensembles plus proxies aligned with DeepAI- and heatmap-style scanners—not a single blur slider.",
-  },
-  {
-    title: "Spectral Identity Preservation",
-    body: "Keep faces and composition stable while shifting synthetic fingerprints. Deliverable guard enforces SSIM floors.",
-  },
-  {
-    title: "CPU-first workflow",
-    body: "Develop and ship on Windows without CUDA. GPU Slow on Colab adds forge, MarkNull, and latent refine.",
-  },
-  {
-    title: "Desktop app",
-    body: "Run the full tier stack from one installer—no Python or terminal setup for day-to-day work.",
-  },
-  {
-    title: "Universal watermark stage",
-    body: "Frequency and latent strikes on every tier; optional GPU phases when your host supports them.",
-  },
-  {
-    title: "Built for verification",
-    body: "Clear logs, honest metrics, and guidance to validate on the scanners you actually use.",
-  },
-];
+import { features } from "@/data/features";
 ---
 
 <section id="features" class="scroll-mt-24 section-pad border-b border-white/[0.06]">
@@ -33,13 +8,23 @@ const features = [
     <h2 class="mt-3 max-w-xl font-display text-4xl sm:text-5xl">Designed for real bypass work</h2>
     <p class="mt-5 max-w-2xl text-slate-400">
       A focused toolchain for synthetic-image research: test detectors, remove invisible marks on media
-      you own, and export JPEGs tuned for live checks.
+      you own, and export JPEGs tuned for live checks. Explore the
+      <a href="/features/" class="text-ghost-400 hover:text-ghost-300">feature overview</a> and
+      <a href="/how-it-works/" class="text-ghost-400 hover:text-ghost-300">pipeline walkthrough</a>.
     </p>
     <div class="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
       {
         features.map((f) => (
           <article class="card h-full">
-            <h3 class="text-lg font-semibold text-white">{f.title}</h3>
+            <h3 class="text-lg font-semibold text-white">
+              {f.href ? (
+                <a href={f.href} class="hover:text-ghost-300">
+                  {f.title}
+                </a>
+              ) : (
+                f.title
+              )}
+            </h3>
             <p class="mt-3 text-sm leading-relaxed text-slate-400">{f.body}</p>
           </article>
         ))

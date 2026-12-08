@@ -1,0 +1,58 @@
+---
+import PageLayout from "@/layouts/PageLayout.astro";
+import { watermarkPhases } from "@/data/watermark-phases";
+---
+
+<PageLayout
+  title="Remove invisible AI watermarks (OpenAI, SynthID, DCT)"
+  description="GhostFrame invisible_watermark_removal on all six tiers: DAWN, latent frequency strike, reverse-SynthID, MarkNull, SD-Turbo synthid preset, and CtrlRegen on Colab."
+  canonicalPath="/watermarks/"
+  breadcrumbs={[{ label: "Watermark removal" }]}
+  related={[
+    { href: "/gpu-colab/", label: "GPU on Colab", desc: "Phases C–E require GPU host." },
+    { href: "/tiers/", label: "Tiers", desc: "Watermark stage is universal." },
+  ]}
+>
+  <p>
+    ChatGPT, DALL·E, Gemini, and other generators embed marks in <strong>pixels and spectra</strong>, not
+    only in EXIF. GhostFrame’s unified stage targets vendor and model-specific fingerprints while logging
+    each sub-phase so you can audit what executed.
+  </p>
+
+  <h2>Phases A–E</h2>
+  <ol class="not-prose space-y-3" role="list">
+    {
+      watermarkPhases.map((p) => (
+        <li class="flex gap-4 rounded-xl border border-ink-700 bg-ink-900/60 p-4">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-ghost-600/20 font-mono text-sm font-bold text-ghost-400">
+            {p.id}
+          </span>
+          <div>
+            <p class="text-xs font-semibold uppercase text-accent-400">{p.label}</p>
+            <p class="mt-1 text-sm text-slate-300">{p.text}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+
+  <h2>CPU-first, GPU when available</h2>
+  <p>
+    Phases A–B run on Windows without NVIDIA hardware. Phases C–E activate on Colab or other CUDA hosts—see
+    <a href="/gpu-colab/">GPU on Colab</a>. CPU Slow can still invoke GPU watermark substages when CUDA is
+    detected locally.
+  </p>
+
+  <h2>Not the same as metadata scrubbing</h2>
+  <p>
+    Stripping EXIF or PNG chunks does not remove SynthID-style latent signals. GhostFrame combines
+    frequency strikes, optional vendor reverse tools, and latent optimization—not a single generic blur.
+  </p>
+
+  <h2>Verification</h2>
+  <p>
+    After export, validate on the tools you care about (vendor checkers, third-party detectors, visual
+    inspection). GhostFrame reports phase success in logs; passing external checks depends on source image,
+    tier, and scanner behavior.
+  </p>
+</PageLayout>

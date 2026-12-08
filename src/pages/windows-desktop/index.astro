@@ -1,0 +1,55 @@
+---
+import PageLayout from "@/layouts/PageLayout.astro";
+---
+
+<PageLayout
+  title="GhostFrame Windows desktop app"
+  description="Download GhostFrame-Setup.exe: self-contained Windows 10+ installer, six CPU tiers, universal watermark removal, optional Colab for GPU, and automatic update checks."
+  canonicalPath="/windows-desktop/"
+  breadcrumbs={[{ label: "Windows desktop" }]}
+  faqItems={[
+    {
+      q: "Do I need Python installed?",
+      a: "No. The installer bundles the frozen desktop app and ONNX runtime. CPU tiers work out of the box on 64-bit Windows 10+.",
+    },
+    {
+      q: "How do updates work?",
+      a: "On launch, the app reads ghostframe.media/releases/manifest.json. If a newer version is published, you can download and run the installer automatically.",
+    },
+  ]}
+  related={[
+    { href: "/tiers/", label: "Tiers", desc: "Pick CPU Fast through CPU Slow locally." },
+    { href: "/gpu-colab/", label: "Colab GPU", desc: "When you need GPU Slow." },
+  ]}
+  showDownloadCta={true}
+>
+  <p>
+    The Windows product is a single <strong>GhostFrame-Setup.exe</strong> installer—not a zip of source code
+    and not a manual Python virtualenv. It installs under your user profile and launches the CustomTkinter
+    desktop UI with the same tier modes as the CLI.
+  </p>
+
+  <h2>Included locally</h2>
+  <ul>
+    <li>CPU Fast, Normal, and Slow pipelines with configs and ONNX runtime.</li>
+    <li>Universal <code>invisible_watermark_removal</code> CPU phases on every tier.</li>
+    <li>Preview, metrics, and export without opening a terminal.</li>
+  </ul>
+
+  <h2>GPU on this PC</h2>
+  <p>
+    GPU tiers in the UI target Colab workflows. If NVIDIA CUDA is present, some watermark substages may run
+    locally; maximum forge still belongs on <a href="/gpu-colab/">Colab GPU Slow</a>.
+  </p>
+
+  <h2>Auto-update</h2>
+  <p>
+    When you publish a new build to ghostframe.media, update <code>public/releases/manifest.json</code> and
+    the installer file. Users on older versions receive an in-app prompt to download the new setup
+    executable—no reinstall instructions or zip unpacking.
+  </p>
+
+  <p>
+    <a href="/#download" class="not-prose btn-primary mt-6 inline-flex">Download installer</a>
+  </p>
+</PageLayout>

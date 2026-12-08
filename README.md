@@ -59,6 +59,23 @@ Preview: `npm run preview`
 3. Point **ghostframe.media** CNAME/A to Render; keep **`SITE_URL=https://ghostframe.media`**.  
    Optional: redirect `ghostframe.onrender.com` → apex in Render custom domain settings.
 
+## SEO structure
+
+| URL | Intent |
+|-----|--------|
+| `/` | Brand + overview, FAQ schema, hub links |
+| `/how-it-works/` | Pipeline / methodology |
+| `/features/` | Capability list |
+| `/tiers/` | Six tiers comparison |
+| `/watermarks/` | OpenAI / SynthID removal |
+| `/ai-detector-bypass/` | DeepAI / ONNX research |
+| `/gpu-colab/` | Colab GPU Slow |
+| `/windows-desktop/` | Installer + auto-update |
+| `/faq/` | Extended FAQ + FAQPage schema |
+| `/glossary/` | SIP, forge, SynthID terms |
+
+Each page has unique title/description, canonical URL, `WebPage` + `BreadcrumbList` JSON-LD where applicable. Build verifies ≥10 URLs in `sitemap-0.xml` when `SITE_URL` is set.
+
 ## SEO checklist
 
 - [ ] Set `SITE_URL` to production domain on Render

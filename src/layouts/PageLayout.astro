@@ -1,0 +1,62 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import GetStarted from "@/components/GetStarted.astro";
+import RelatedLinks from "@/components/RelatedLinks.astro";
+import type { FaqItem } from "@/data/faqs";
+
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  breadcrumbs: Crumb[];
+  faqItems?: FaqItem[];
+  related?: { href: string; label: string; desc: string }[];
+  showDownloadCta?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  breadcrumbs,
+  faqItems,
+  related = [],
+  showDownloadCta = true,
+} = Astro.props;
+---
+
+<BaseLayout
+  {title}
+  {description}
+  {canonicalPath}
+  {faqItems}
+  breadcrumbs={breadcrumbs}
+  includeSoftwareSchema={false}
+>
+  <Header />
+  <main id="main">
+    <div class="border-b border-white/[0.06] bg-ink-900/30">
+      <div class="container-page py-10 sm:py-14">
+        <Breadcrumbs items={breadcrumbs} />
+        <h1 class="mt-6 max-w-3xl font-display text-4xl text-white sm:text-5xl text-balance">{title}</h1>
+        <p class="mt-5 max-w-2xl text-lg text-slate-400 leading-relaxed">{description}</p>
+      </div>
+    </div>
+    <article class="section-pad">
+      <div class="container-page prose-page max-w-3xl">
+        <slot />
+      </div>
+    </article>
+    {related.length > 0 && <RelatedLinks links={related} />}
+    {showDownloadCta && <GetStarted />}
+  </main>
+  <Footer />
+</BaseLayout>

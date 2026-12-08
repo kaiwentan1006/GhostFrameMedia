@@ -1,0 +1,44 @@
+---
+import PageLayout from "@/layouts/PageLayout.astro";
+import { features } from "@/data/features";
+---
+
+<PageLayout
+  title="GhostFrame features"
+  description="Detector-aware ONNX bypass, Spectral Identity Preservation, universal watermark removal, scanner consensus, Windows desktop installer, and Colab GPU forge."
+  canonicalPath="/features/"
+  breadcrumbs={[{ label: "Features" }]}
+  related={[
+    { href: "/how-it-works/", label: "How it works", desc: "Pipeline from import to export." },
+    { href: "/windows-desktop/", label: "Windows app", desc: "Installer and auto-update." },
+  ]}
+>
+  <p>
+    GhostFrame bundles capabilities researchers need when evaluating synthetic-image detectors and
+    invisible watermarks—without requiring a custom Python environment on every workstation.
+  </p>
+
+  {
+    features.map((f) => (
+      <>
+        <h2>{f.title}</h2>
+        <p>
+          {f.body}
+          {f.href && (
+            <>
+              {" "}
+              <a href={f.href}>Read more →</a>
+            </>
+          )}
+        </p>
+      </>
+    ))
+  }
+
+  <h2>What GhostFrame is not</h2>
+  <ul>
+    <li>Not a guarantee of passing any third-party scanner or marketplace policy.</li>
+    <li>Not metadata-only “strip EXIF” tooling—latent and frequency watermarks are first-class.</li>
+    <li>Not a cloud SaaS; runs on your Windows PC and optional Colab notebooks you control.</li>
+  </ul>
+</PageLayout>

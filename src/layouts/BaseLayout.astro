@@ -1,11 +1,20 @@
 ---
 import "@/styles/global.css";
+import type { FaqItem } from "@/data/faqs";
+
+interface BreadcrumbInput {
+  label: string;
+  href?: string;
+}
 
 interface Props {
   title: string;
   description: string;
   canonicalPath?: string;
   ogImage?: string;
+  faqItems?: FaqItem[];
+  breadcrumbs?: BreadcrumbInput[];
+  includeSoftwareSchema?: boolean;
 }
 
 const {
@@ -13,6 +22,9 @@ const {
   description,
   canonicalPath = "/",
   ogImage = "/og.svg",
+  faqItems,
+  breadcrumbs = [],
+  includeSoftwareSchema = true,
 } = Astro.props;
 
 const site = Astro.site?.href?.replace(/\/$/, "") ?? "";
@@ -20,16 +32,39 @@ const canonical = site ? new URL(canonicalPath, site).href : canonicalPath;
 const ogUrl = site ? new URL(ogImage, site).href : ogImage;
 const fullTitle = title.includes("GhostFrame") ? title : `${title} | GhostFrame`;
 
-const softwareJsonLd = {
+const webPageJsonLd = {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "GhostFrame",
-  applicationCategory: "MultimediaApplication",
-  operatingSystem: "Windows",
+  "@type": "WebPage",
+  name: fullTitle,
   description,
-  url: site || undefined,
-  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  ...(site ? { url: canonical } : {}),
+  isPartOf: site ? { "@type": "WebSite", url: site, name: "GhostFrame" } : undefined,
 };
+
+const websiteJsonLd = site
+  ? {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "GhostFrame",
+      url: site,
+      description:
+        "AI synthetic image detector bypass research, invisible watermark removal, and Windows desktop app.",
+      publisher: { "@type": "Organization", name: "GhostFrame" },
+    }
+  : null;
+
+const softwareJsonLd = includeSoftwareSchema
+  ? {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: "GhostFrame",
+      applicationCategory: "MultimediaApplication",
+      operatingSystem: "Windows",
+      description,
+      url: site || undefined,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    }
+  : null;
 
 const orgJsonLd = {
   "@context": "https://schema.org",
@@ -38,20 +73,40 @@ const orgJsonLd = {
   ...(site ? { url: site } : {}),
 };
 
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: [
-    {
-      "@type": "Question",
-      name: "What is GhostFrame?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: description,
-      },
-    },
-  ],
-};
+const faqForSchema = faqItems?.length ? faqItems : null;
+const faqJsonLd = faqForSchema
+  ? {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faqForSchema.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: { "@type": "Answer", text: item.a },
+      })),
+    }
+  : null;
+
+const breadcrumbJsonLd =
+  site && breadcrumbs.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: site,
+          },
+          ...breadcrumbs.map((c, i) => ({
+            "@type": "ListItem",
+            position: i + 2,
+            name: c.label,
+            ...(c.href ? { item: new URL(c.href, site).href } : { item: canonical }),
+          })),
+        ],
+      }
+    : null;
 ---
 
 <!doctype html>
@@ -79,6 +134,7 @@ const faqJsonLd = {
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogUrl} />
     <meta property="og:site_name" content="GhostFrame" />
+    <meta property="og:locale" content="en_US" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
@@ -87,9 +143,12 @@ const faqJsonLd = {
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <script type="application/ld+json" set:html={JSON.stringify(softwareJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(webPageJsonLd)} />
+    {websiteJsonLd && <script type="application/ld+json" set:html={JSON.stringify(websiteJsonLd)} />}
+    {softwareJsonLd && <script type="application/ld+json" set:html={JSON.stringify(softwareJsonLd)} />}
     <script type="application/ld+json" set:html={JSON.stringify(orgJsonLd)} />
-    <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+    {faqJsonLd && <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />}
+    {breadcrumbJsonLd && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />}
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to content</a>

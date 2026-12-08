@@ -1,0 +1,39 @@
+---
+import PageLayout from "@/layouts/PageLayout.astro";
+import TierGrid from "@/components/TierGrid.astro";
+---
+
+<PageLayout
+  title="Six GhostFrame tiers (CPU and GPU)"
+  description="Compare CPU Fast, Normal, Slow and GPU Fast, Normal, Slow. Cumulative pipeline stages, watermark phases, SIP, scanner consensus, and Colab forge."
+  canonicalPath="/tiers/"
+  breadcrumbs={[{ label: "Tiers" }]}
+  related={[
+    { href: "/gpu-colab/", label: "GPU on Colab", desc: "When to use GPU Slow." },
+    { href: "/watermarks/", label: "Watermarks", desc: "Runs on every tier." },
+  ]}
+>
+  <p>
+    Tiers are <strong>cumulative</strong>: GPU Slow includes every stage from GPU Normal, CPU Slow, and below.
+    Pick the slowest tier your hardware can run when you need maximum effect; pick Fast tiers for iteration
+    speed.
+  </p>
+
+  <h2>Tier comparison</h2>
+  <div class="not-prose -mx-0">
+    <TierGrid />
+  </div>
+
+  <h2>Choosing a tier</h2>
+  <ul>
+    <li><strong>Windows only, no GPU:</strong> CPU Normal or CPU Slow for detector work; any tier for watermark CPU phases.</li>
+    <li><strong>DeepAI / imagedetector research:</strong> CPU Slow locally, or GPU Slow on Colab with consensus tuning.</li>
+    <li><strong>OpenAI / SynthID watermarks:</strong> Start on any tier; move to GPU Slow for phases C–E and forge.</li>
+  </ul>
+
+  <h2>Aliases</h2>
+  <p>
+    CLI aliases such as <code>best</code>, <code>strong</code>, and legacy <code>apex</code> map to tier
+    modes documented in the project—CPU Slow and GPU Slow are the maximum stacks on each compute path.
+  </p>
+</PageLayout>

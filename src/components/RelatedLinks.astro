@@ -1,0 +1,31 @@
+---
+interface Link {
+  href: string;
+  label: string;
+  desc: string;
+}
+
+interface Props {
+  links: Link[];
+}
+
+const { links } = Astro.props;
+---
+
+<section class="section-pad border-t border-white/[0.06] bg-ink-900/20" aria-labelledby="related-heading">
+  <div class="container-page">
+    <h2 id="related-heading" class="font-display text-2xl text-white sm:text-3xl">Related guides</h2>
+    <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
+      {
+        links.map((l) => (
+          <li>
+            <a href={l.href} class="card block h-full hover:border-ghost-500/30">
+              <span class="font-semibold text-white">{l.label}</span>
+              <p class="mt-2 text-sm text-slate-400">{l.desc}</p>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

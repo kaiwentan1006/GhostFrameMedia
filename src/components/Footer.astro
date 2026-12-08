@@ -1,21 +1,27 @@
 ---
+import { footerNav } from "@/data/nav";
+
 const year = new Date().getFullYear();
 const site = Astro.site?.href?.replace(/\/$/, "");
 ---
 
 <footer class="border-t border-white/[0.06] py-12">
-  <div class="container-page flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
+  <div class="container-page flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
     <div>
       <p class="font-display text-xl text-white">GhostFrame</p>
       <p class="mt-2 max-w-sm text-sm text-slate-500">
-        Synthetic-image detector research · watermark removal · measured export quality.
+        Synthetic-image detector research, invisible watermark removal, and measured export quality for
+        media you are authorized to test.
       </p>
     </div>
-    <nav class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400" aria-label="Footer">
-      <a href="#features" class="hover:text-white">Features</a>
-      <a href="#tiers" class="hover:text-white">Tiers</a>
-      <a href="#download" class="hover:text-white">Download</a>
-      <a href="#faq" class="hover:text-white">FAQ</a>
+    <nav class="grid grid-cols-2 gap-x-8 gap-y-2 text-sm text-slate-400 sm:grid-cols-3" aria-label="Footer">
+      {
+        footerNav.map((item) => (
+          <a href={item.href} class="hover:text-white">
+            {item.label}
+          </a>
+        ))
+      }
     </nav>
   </div>
   <p class="container-page mt-10 text-xs text-slate-600">

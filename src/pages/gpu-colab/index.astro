@@ -1,0 +1,48 @@
+---
+import PageLayout from "@/layouts/PageLayout.astro";
+---
+
+<PageLayout
+  title="GhostFrame GPU on Google Colab"
+  description="Run GPU Fast, Normal, and Slow on Colab: CUDA PyTorch, GPU ONNX weights, forge_latent, MarkNull, SynthID latent presets, and maximum watermark phases."
+  canonicalPath="/gpu-colab/"
+  breadcrumbs={[{ label: "GPU on Colab" }]}
+  related={[
+    { href: "/tiers/#gpu-slow", label: "GPU Slow tier", desc: "Maximum forge stack." },
+    { href: "/watermarks/", label: "Watermark phases C–E", desc: "GPU-only sub-stages." },
+  ]}
+>
+  <p>
+    GPU tiers are designed for <strong>Google Colab</strong> (or similar Linux CUDA VMs)—not for the
+    CPU-only Windows dev machine. Colab provides NVIDIA GPUs, PyTorch with CUDA, and enough RAM for latent
+    forge and MarkNull.
+  </p>
+
+  <h2>Why Colab</h2>
+  <ul>
+    <li>Install GPU requirements without shipping multi-gigabyte CUDA stacks in the Windows installer.</li>
+    <li>Download large diffusers / forge weights only on the notebook host.</li>
+    <li>Run <strong>GPU Slow</strong> same-scene forge aligned with OpenAI and DeepAI tuning docs.</li>
+  </ul>
+
+  <h2>Typical workflow</h2>
+  <ol>
+    <li>Open the project Colab notebook (see repository <code>docs/COLAB.md</code>).</li>
+    <li>Enable GPU runtime; install <code>requirements-gpu.txt</code> and GPU ONNX models.</li>
+    <li>Upload or mount test images; select <code>gpu_slow</code> or <code>forge</code> modes.</li>
+    <li>Confirm watermark logs show phases A–E where applicable.</li>
+    <li>Download exports and validate on your target scanners.</li>
+  </ol>
+
+  <h2>Fallback behavior</h2>
+  <p>
+    On Windows, choosing a GPU tier without CUDA automatically falls back to the matching CPU tier so jobs
+    still complete—useful for config testing, not for maximum GPU power.
+  </p>
+
+  <h2>Desktop + Colab together</h2>
+  <p>
+    Most teams iterate on <a href="/windows-desktop/">Windows CPU tiers</a>, then move hardened configs to
+    Colab for GPU Slow. One product, two execution environments.
+  </p>
+</PageLayout>

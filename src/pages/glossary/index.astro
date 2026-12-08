@@ -1,0 +1,66 @@
+---
+import PageLayout from "@/layouts/PageLayout.astro";
+
+const terms = [
+  {
+    id: "sip",
+    name: "SIP (Spectral Identity Preservation)",
+    text: "Fusion and guardrails that shift synthetic frequency fingerprints while preserving faces and composition using SSIM-based deliverable limits.",
+  },
+  {
+    id: "forge",
+    name: "Forge / forge_latent",
+    text: "GPU Slow latent refinement path for same-scene edits—used with strong presets on Colab for OpenAI and DeepAI-oriented tuning.",
+  },
+  {
+    id: "synthid",
+    name: "SynthID",
+    text: "Invisible watermark family used by some Google/Gemini flows; GhostFrame targets it via frequency strikes, reverse-SynthID vendor tools, and GPU latent presets.",
+  },
+  {
+    id: "consensus",
+    name: "Scanner consensus",
+    text: "Combines multiple detector objectives (ONNX + proxies) so optimization does not overfit a single score.",
+  },
+  {
+    id: "onnx",
+    name: "ONNX detectors",
+    text: "Local neural models shipped as .onnx files for offline scoring during bypass optimization.",
+  },
+  {
+    id: "marknull",
+    name: "MarkNull",
+    text: "GPU latent optimization phase (watermark phase C) for aggressive mark reduction on Colab.",
+  },
+  {
+    id: "deliverable-guard",
+    name: "Deliverable guard",
+    text: "Quality floors (e.g. SSIM) that prevent bypass attempts from destroying image usability.",
+  },
+];
+---
+
+<PageLayout
+  title="GhostFrame glossary"
+  description="Definitions for SIP, forge, SynthID, scanner consensus, ONNX, MarkNull, invisible_watermark_removal, and GhostFrame tier names."
+  canonicalPath="/glossary/"
+  breadcrumbs={[{ label: "Glossary" }]}
+  related={[
+    { href: "/tiers/", label: "Tiers", desc: "Where terms apply in the pipeline." },
+    { href: "/watermarks/", label: "Watermarks", desc: "Phase A–E vocabulary." },
+  ]}
+>
+  <p>
+    Short definitions for documentation and search. Each term links from feature and tier pages across
+    ghostframe.media.
+  </p>
+
+  {
+    terms.map((t) => (
+      <>
+        <h2 id={t.id}>{t.name}</h2>
+        <p>{t.text}</p>
+      </>
+    ))
+  }
+</PageLayout>

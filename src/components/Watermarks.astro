@@ -1,11 +1,5 @@
 ---
-const phases = [
-  { id: "A", label: "CPU", text: "DAWN + latent frequency strike + watermark polish + SIAA" },
-  { id: "B", label: "Vendor CPU", text: "reverse-SynthID cascade when installed" },
-  { id: "C", label: "GPU", text: "MarkNull latent optimization" },
-  { id: "D", label: "GPU", text: "SD-Turbo synthid preset / VAE churn" },
-  { id: "E", label: "GPU", text: "CtrlRegen semantic fallback (noai-watermark)" },
-];
+import { watermarkPhases } from "@/data/watermark-phases";
 ---
 
 <section id="watermarks" class="scroll-mt-24 section-pad border-b border-white/[0.06]">
@@ -19,7 +13,8 @@ const phases = [
         GhostFrame’s <code class="rounded bg-ink-800 px-1.5 py-0.5 text-sm text-ghost-400"
           >invisible_watermark_removal</code
         > stage runs on <strong class="text-slate-200">all six tiers</strong>, CPU-first with optional GPU
-        phases C–E.
+        phases C–E. Details on the
+        <a href="/watermarks/" class="text-ghost-400 hover:text-ghost-300">watermark removal guide</a>.
       </p>
       <p class="mt-4 text-sm text-slate-500">
         Log lines are explicit: <code class="text-slate-400">all_wm phase A [OK]</code> through phase E, so
@@ -28,7 +23,7 @@ const phases = [
     </div>
     <ol class="space-y-3" role="list">
       {
-        phases.map((p) => (
+        watermarkPhases.map((p) => (
           <li class="flex gap-4 rounded-xl border border-ink-700 bg-ink-900/60 p-4">
             <span
               class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-ghost-600/20 font-mono text-sm font-bold text-ghost-400"

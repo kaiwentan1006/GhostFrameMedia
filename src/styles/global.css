@@ -39,4 +39,32 @@
   .card {
     @apply rounded-2xl border border-white/[0.06] bg-ink-900/40 p-6 backdrop-blur-sm transition hover:border-white/10;
   }
+  .prose-page h2 {
+    @apply mt-12 font-display text-2xl text-white first:mt-0 sm:text-3xl;
+  }
+  .prose-page h3 {
+    @apply mt-8 text-xl font-semibold text-slate-100;
+  }
+  .prose-page p {
+    @apply mt-4 text-slate-400 leading-relaxed;
+  }
+  .prose-page ul,
+  .prose-page ol {
+    @apply mt-4 list-outside space-y-2 pl-5 text-slate-400;
+  }
+  .prose-page ul {
+    @apply list-disc;
+  }
+  .prose-page ol {
+    @apply list-decimal;
+  }
+  .prose-page a {
+    @apply text-ghost-400 underline decoration-ghost-600/40 underline-offset-2 hover:text-ghost-300;
+  }
+  .prose-page strong {
+    @apply font-semibold text-slate-200;
+  }
+  .prose-page code {
+    @apply rounded bg-ink-800 px-1.5 py-0.5 text-sm text-ghost-400;
+  }
 }

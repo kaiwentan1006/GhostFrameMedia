@@ -1,0 +1,61 @@
+---
+import PageLayout from "@/layouts/PageLayout.astro";
+---
+
+<PageLayout
+  title="How GhostFrame works"
+  description="End-to-end pipeline: detector ONNX bypass, SIP identity preservation, universal invisible watermark removal, scanner consensus, and deliverable JPEG export on Windows or Colab."
+  canonicalPath="/how-it-works/"
+  breadcrumbs={[{ label: "How it works" }]}
+  related={[
+    { href: "/tiers/", label: "Six tiers", desc: "CPU Fast through GPU Slow, cumulative stages." },
+    { href: "/ai-detector-bypass/", label: "Detector bypass", desc: "DeepAI and ONNX alignment." },
+    { href: "/watermarks/", label: "Watermarks", desc: "Phases A–E explained." },
+  ]}
+>
+  <p>
+    GhostFrame is a <strong>research pipeline</strong>, not a one-click filter. Each run loads your
+    configuration, selects a <a href="/tiers/">tier</a> (CPU or GPU), executes ordered stages, and writes a
+    JPEG with logs you can compare against live scanners.
+  </p>
+
+  <h2>1. Import and mode selection</h2>
+  <p>
+    Choose compute (CPU locally, GPU on Colab) and speed (Fast, Normal, Slow). The desktop app maps this to
+    the same modes as the CLI. GPU modes fall back to matching CPU tiers when CUDA is unavailable.
+  </p>
+
+  <h2>2. Invisible watermark removal (every tier)</h2>
+  <p>
+    The <code>invisible_watermark_removal</code> stage runs on <strong>all six tiers</strong>. CPU phases
+    (A–B) attack frequency-domain and vendor-specific marks; optional GPU phases (C–E) add MarkNull, latent
+    SynthID presets, and CtrlRegen on Colab. See <a href="/watermarks/">watermark removal</a>.
+  </p>
+
+  <h2>3. Detector bypass stack</h2>
+  <p>
+    Higher tiers add ONNX ensemble scoring, spectral breaks, and
+    <a href="/glossary/#sip">SIP</a> fusion so synthetic fingerprints shift without destroying faces.
+    <a href="/ai-detector-bypass/">Scanner consensus</a> and deliverable guard keep exports within SSIM
+    floors you configure.
+  </p>
+
+  <h2>4. GPU forge (GPU Slow)</h2>
+  <p>
+    On Colab, <code>forge_latent</code> and strong latent presets enable same-scene refinement for maximum
+    tuning against OpenAI watermarks and DeepAI-style checks. This is documented in
+    <a href="/gpu-colab/">GPU on Colab</a>.
+  </p>
+
+  <h2>5. Export and verification</h2>
+  <p>
+    GhostFrame emphasizes <strong>measured</strong> output: metrics in logs, explicit watermark phase
+    markers, and guidance to validate on the detectors you actually target—not generic “100% pass” claims.
+  </p>
+
+  <h2>Responsible use</h2>
+  <p>
+    Use GhostFrame only on content you own or are authorized to test. Compliance with platform terms and
+    local law is your responsibility. See <a href="/faq/">FAQ</a> for legal and capability limits.
+  </p>
+</PageLayout>

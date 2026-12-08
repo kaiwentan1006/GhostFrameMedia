@@ -8,17 +8,20 @@ import Watermarks from "@/components/Watermarks.astro";
 import FAQ from "@/components/FAQ.astro";
 import GetStarted from "@/components/GetStarted.astro";
 import Footer from "@/components/Footer.astro";
+import SeoHubLinks from "@/components/SeoHubLinks.astro";
+import { coreFaqs } from "@/data/faqs";
 
 const title = "GhostFrame — AI Image Detector Bypass & Watermark Research Toolkit";
 const description =
   "GhostFrame: CPU-first AI synthetic image detector bypass with SIP, six tiers, OpenAI and SynthID invisible watermark removal, DeepAI-style export tuning, Windows desktop and Colab GPU.";
 ---
 
-<BaseLayout title={title} description={description} canonicalPath="/">
+<BaseLayout title={title} description={description} canonicalPath="/" faqItems={coreFaqs}>
   <Header />
   <main id="main">
     <Hero />
     <Features />
+    <SeoHubLinks />
     <Tiers />
     <Watermarks />
     <FAQ />

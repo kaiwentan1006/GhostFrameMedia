@@ -22,6 +22,23 @@ export default defineConfig({
     tailwind({ applyBaseStyles: false }),
     sitemap({
       filter: (page) => !page.includes("/404"),
+      serialize(item) {
+        if (item.url.endsWith("/")) {
+          item.priority = 1.0;
+          item.changefreq = "weekly";
+        } else if (
+          item.url.includes("/faq/") ||
+          item.url.includes("/tiers/") ||
+          item.url.includes("/watermarks/")
+        ) {
+          item.priority = 0.9;
+          item.changefreq = "monthly";
+        } else {
+          item.priority = 0.85;
+          item.changefreq = "monthly";
+        }
+        return item;
+      },
     }),
   ],
 });

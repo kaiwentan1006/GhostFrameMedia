@@ -1,10 +1,9 @@
 ---
-const nav = [
-  { href: "#features", label: "Features" },
-  { href: "#tiers", label: "Tiers" },
-  { href: "#watermarks", label: "Watermarks" },
-  { href: "#faq", label: "FAQ" },
-];
+import { primaryNav } from "@/data/nav";
+
+const pathname = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href);
 ---
 
 <header class="sticky top-0 z-50 border-b border-white/[0.06] bg-ink-950/80 backdrop-blur-xl">
@@ -16,12 +15,16 @@ const nav = [
       >
     </a>
 
-    <nav class="hidden items-center gap-8 md:flex" aria-label="Primary">
+    <nav class="hidden items-center gap-6 lg:flex" aria-label="Primary">
       {
-        nav.map((item) => (
+        primaryNav.map((item) => (
           <a
             href={item.href}
-            class="text-sm font-medium text-slate-400 transition hover:text-white"
+            class:list={[
+              "text-sm font-medium transition hover:text-white",
+              isActive(item.href) ? "text-ghost-400" : "text-slate-400",
+            ]}
+            aria-current={isActive(item.href) ? "page" : undefined}
           >
             {item.label}
           </a>
@@ -30,11 +33,11 @@ const nav = [
     </nav>
 
     <div class="flex items-center gap-3">
-      <a href="#download" class="btn-primary hidden text-sm sm:inline-flex">Download</a>
+      <a href="/#download" class="btn-primary hidden text-sm sm:inline-flex">Download</a>
       <button
         type="button"
         id="menu-btn"
-        class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 text-slate-200 md:hidden"
+        class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 text-slate-200 lg:hidden"
         aria-expanded="false"
         aria-controls="mobile-nav"
         aria-label="Open menu"
@@ -47,12 +50,12 @@ const nav = [
   </div>
   <nav
     id="mobile-nav"
-    class="hidden border-t border-white/[0.06] bg-ink-950 px-5 py-4 md:hidden"
+    class="hidden border-t border-white/[0.06] bg-ink-950 px-5 py-4 lg:hidden"
     aria-label="Mobile"
   >
     <ul class="flex flex-col gap-1">
       {
-        nav.map((item) => (
+        primaryNav.map((item) => (
           <li>
             <a
               href={item.href}
@@ -64,7 +67,7 @@ const nav = [
         ))
       }
       <li class="pt-2">
-        <a href="#download" class="btn-primary w-full">Download app</a>
+        <a href="/#download" class="btn-primary w-full">Download app</a>
       </li>
     </ul>
   </nav>

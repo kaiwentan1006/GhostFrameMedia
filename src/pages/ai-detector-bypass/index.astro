@@ -1,0 +1,54 @@
+---
+import PageLayout from "@/layouts/PageLayout.astro";
+---
+
+<PageLayout
+  title="AI image detector bypass research"
+  description="Reduce synthetic scores on local ONNX ensembles and DeepAI-style proxies with SIP, scanner consensus, deliverable guard, and tiered CPU/GPU modes."
+  canonicalPath="/ai-detector-bypass/"
+  breadcrumbs={[{ label: "AI detector bypass" }]}
+  related={[
+    { href: "/tiers/", label: "Tiers", desc: "CPU Slow and GPU Slow for maximum stack." },
+    { href: "/how-it-works/", label: "How it works", desc: "Full pipeline order." },
+  ]}
+>
+  <p>
+    “Bypass” in GhostFrame means <strong>measurable reduction</strong> on detectors you configure—local ONNX
+    models, heatmap-style proxies, and optional web-surrogate training aligned with DeepAI- or
+    imagedetector-style sites. It is research tooling, not a promise to evade any specific commercial API.
+  </p>
+
+  <h2>Local ONNX ensembles</h2>
+  <p>
+    CPU tiers load public ONNX weights (when present in your build) and score images before and after
+    transforms. The pipeline optimizes against those objectives while
+    <a href="/glossary/#sip">SIP</a> limits visible damage to faces and structure.
+  </p>
+
+  <h2>DeepAI-style and live scanner alignment</h2>
+  <p>
+    For sites you cannot embed in ONNX, GhostFrame supports proxy losses and optional label training
+    (<code>ghostframe labels</code>) so local optimization correlates better with live uploads. CPU Slow and
+    GPU Slow add fuller <strong>scanner consensus</strong> and polish stages.
+  </p>
+
+  <h2>Deliverable guard</h2>
+  <p>
+    SSIM and related floors stop aggressive fingerprints changes from destroying the image. You trade some
+    theoretical bypass headroom for exports that remain usable—a deliberate product choice for research
+    deliverables.
+  </p>
+
+  <h2>Recommended modes</h2>
+  <ul>
+    <li>Iteration on Windows: <strong>CPU Normal</strong> or <strong>CPU Slow</strong></li>
+    <li>Maximum tuning with forge: <strong>GPU Slow</strong> on <a href="/gpu-colab/">Colab</a></li>
+    <li>Watermark-only workflows: any tier (bypass stages can be lighter when watermark stage dominates)</li>
+  </ul>
+
+  <h2>Validate honestly</h2>
+  <p>
+    Always re-test on the scanner you care about. Detector APIs change; GhostFrame logs help you reproduce
+    runs but cannot certify future third-party behavior.
+  </p>
+</PageLayout>

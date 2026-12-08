@@ -27,5 +27,15 @@ for (const name of checks) {
   }
 }
 
+const sitemapPath = join(dist, "sitemap-0.xml");
+if (existsSync(sitemapPath)) {
+  const locCount = (readFileSync(sitemapPath, "utf8").match(/<loc>/g) || []).length;
+  const minPages = 10;
+  if (locCount < minPages) {
+    console.error(`[verify-seo] expected at least ${minPages} <loc> entries, found ${locCount}`);
+    failed = true;
+  }
+}
+
 if (failed) process.exit(1);
 console.log(`[verify-seo] OK — artifacts use SITE_URL ${origin}`);
