@@ -1,25 +1,88 @@
 ---
 const nav = [
   { href: "#features", label: "Features" },
-  { href: "#tiers", label: "Six tiers" },
+  { href: "#tiers", label: "Tiers" },
   { href: "#watermarks", label: "Watermarks" },
   { href: "#faq", label: "FAQ" },
 ];
 ---
 
-<header class="sticky top-0 z-40 border-b border-ink-800/80 bg-ink-950/90 backdrop-blur-md">
-  <div class="container-page flex h-16 items-center justify-between gap-4">
-    <a href="/" class="flex items-center gap-2 font-display text-lg font-semibold text-slate-100">
-      <img src="/favicon.svg" alt="" width="28" height="28" class="rounded-md" />
-      GhostFrame
+<header class="sticky top-0 z-50 border-b border-white/[0.06] bg-ink-950/80 backdrop-blur-xl">
+  <div class="container-page flex h-[4.25rem] items-center justify-between gap-4">
+    <a href="/" class="group flex items-center gap-3">
+      <img src="/favicon.svg" alt="" width="32" height="32" class="rounded-lg" />
+      <span class="font-display text-xl text-white transition group-hover:text-ghost-300"
+        >GhostFrame</span
+      >
     </a>
-    <nav class="hidden items-center gap-6 text-sm text-slate-300 md:flex" aria-label="Primary">
-      {nav.map((item) => (
-        <a href={item.href} class="hover:text-ghost-400">
-          {item.label}
-        </a>
-      ))}
+
+    <nav class="hidden items-center gap-8 md:flex" aria-label="Primary">
+      {
+        nav.map((item) => (
+          <a
+            href={item.href}
+            class="text-sm font-medium text-slate-400 transition hover:text-white"
+          >
+            {item.label}
+          </a>
+        ))
+      }
     </nav>
-    <a href="#download" class="btn-primary text-xs sm:text-sm">Download</a>
+
+    <div class="flex items-center gap-3">
+      <a href="#download" class="btn-primary hidden text-sm sm:inline-flex">Download</a>
+      <button
+        type="button"
+        id="menu-btn"
+        class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 text-slate-200 md:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        aria-label="Open menu"
+      >
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 6h14M3 10h14M3 14h14"></path>
+        </svg>
+      </button>
+    </div>
   </div>
+  <nav
+    id="mobile-nav"
+    class="hidden border-t border-white/[0.06] bg-ink-950 px-5 py-4 md:hidden"
+    aria-label="Mobile"
+  >
+    <ul class="flex flex-col gap-1">
+      {
+        nav.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class="block rounded-lg px-3 py-3 text-base font-medium text-slate-300 hover:bg-white/5"
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+      <li class="pt-2">
+        <a href="#download" class="btn-primary w-full">Download app</a>
+      </li>
+    </ul>
+  </nav>
 </header>
+
+<script>
+  const btn = document.getElementById("menu-btn");
+  const panel = document.getElementById("mobile-nav");
+  if (btn && panel) {
+    btn.addEventListener("click", () => {
+      const open = panel.classList.toggle("hidden") === false;
+      btn.setAttribute("aria-expanded", String(open));
+    });
+    panel.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", () => {
+        panel.classList.add("hidden");
+        btn.setAttribute("aria-expanded", "false");
+      });
+    });
+  }
+</script>

@@ -5,9 +5,15 @@
 @layer base {
   html {
     @apply scroll-smooth antialiased;
+    font-feature-settings: "kern" 1, "liga" 1;
   }
   body {
-    @apply bg-ink-950 text-slate-200 font-sans;
+    @apply bg-ink-950 text-slate-300 font-sans leading-relaxed;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply text-balance text-slate-50;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ghost-500;
@@ -16,12 +22,21 @@
 
 @layer components {
   .container-page {
-    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+  .section-pad {
+    @apply py-20 sm:py-28;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.2em] text-ghost-500;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-lg bg-ghost-600 px-5 py-3 text-sm font-semibold text-ink-950 transition hover:bg-ghost-500;
+    @apply inline-flex min-h-[48px] items-center justify-center rounded-full bg-ghost-500 px-7 text-sm font-semibold text-ink-950 shadow-lg shadow-ghost-600/20 transition hover:bg-ghost-400 active:scale-[0.98];
   }
-  .btn-ghost {
-    @apply inline-flex items-center justify-center rounded-lg border border-slate-600 px-5 py-3 text-sm font-semibold text-slate-100 transition hover:border-ghost-500 hover:text-ghost-400;
+  .btn-secondary {
+    @apply inline-flex min-h-[48px] items-center justify-center rounded-full border border-slate-600 bg-ink-900/50 px-7 text-sm font-semibold text-slate-100 backdrop-blur-sm transition hover:border-ghost-500/60 hover:text-ghost-300 active:scale-[0.98];
+  }
+  .card {
+    @apply rounded-2xl border border-white/[0.06] bg-ink-900/40 p-6 backdrop-blur-sm transition hover:border-white/10;
   }
 }

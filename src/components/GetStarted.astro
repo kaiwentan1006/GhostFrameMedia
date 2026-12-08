@@ -1,46 +1,42 @@
 ---
 import { appDownloadUrl } from "@/config/site";
-
-const requirements = [
-  "Windows 10 or later (64-bit)",
-  "CPU-first — no GPU required for core tiers",
-  "Optional: Google Colab for GPU Slow / forge",
-];
 ---
 
-<section id="download" class="scroll-mt-20 py-16 sm:py-24">
+<section id="download" class="scroll-mt-24 section-pad">
   <div class="container-page">
-    <div class="rounded-3xl border border-ghost-600/30 bg-gradient-to-br from-ink-900 to-ink-950 p-8 sm:p-12">
-      <h2 class="font-display text-3xl font-bold text-white">Download the app</h2>
-      <p class="mt-3 max-w-xl text-slate-400">
-        Get the GhostFrame desktop bundle — six bypass tiers, invisible watermark removal, and export
-        tuned for real-world detector testing. No terminal or Python setup on your PC.
-      </p>
-      <div class="mt-8 flex flex-wrap items-center gap-4">
-        <a
-          href={appDownloadUrl}
-          class="btn-primary text-base px-8 py-4"
-          download
-          rel="noopener"
-        >
-          Download for Windows
-        </a>
-        <a href="#tiers" class="btn-ghost">Compare tiers</a>
+    <div class="relative overflow-hidden rounded-3xl border border-ghost-500/25 bg-gradient-to-b from-ink-800/80 to-ink-950 p-8 sm:p-12 lg:p-16">
+      <div
+        class="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-ghost-500/15 blur-3xl"
+        aria-hidden="true"
+      />
+      <div class="relative grid gap-10 lg:grid-cols-2 lg:items-center">
+        <div>
+          <p class="eyebrow">Windows</p>
+          <h2 class="mt-3 font-display text-4xl text-white sm:text-5xl">Download the app</h2>
+          <p class="mt-4 text-slate-400 leading-relaxed">
+            One installer for all six tiers, watermark removal, and export tuning. Install, open your
+            image, pick a mode, verify on your target scanners.
+          </p>
+          <ul class="mt-8 space-y-3 text-sm text-slate-300" role="list">
+            <li class="flex gap-3"><span class="text-ghost-500">✓</span> Windows 10+ (64-bit)</li>
+            <li class="flex gap-3"><span class="text-ghost-500">✓</span> CPU tiers out of the box</li>
+            <li class="flex gap-3"><span class="text-ghost-500">✓</span> Optional Colab for GPU Slow</li>
+          </ul>
+        </div>
+        <div class="card flex flex-col items-start gap-6 border-ghost-500/20 bg-ink-950/60 p-8">
+          <div>
+            <p class="text-sm font-medium text-slate-400">Latest bundle</p>
+            <p class="mt-1 font-display text-2xl text-white">GhostFrame Desktop</p>
+          </div>
+          <a href={appDownloadUrl} class="btn-primary w-full sm:w-auto px-10 text-base" download>
+            Download .zip
+          </a>
+          <p class="text-xs leading-relaxed text-slate-500">
+            For research on content you own or are authorized to test. Unzip and run the included
+            launcher.
+          </p>
+        </div>
       </div>
-      <ul class="mt-8 max-w-md space-y-2 text-sm text-slate-400" role="list">
-        {
-          requirements.map((line) => (
-            <li class="flex gap-2">
-              <span class="text-ghost-500" aria-hidden="true">✓</span>
-              {line}
-            </li>
-          ))
-        }
-      </ul>
-      <p class="mt-6 text-xs text-slate-500">
-        Researchers: portable source zip and Colab steps ship in the product README. Use the desktop
-        app for end-to-end bypass runs.
-      </p>
     </div>
   </div>
 </section>

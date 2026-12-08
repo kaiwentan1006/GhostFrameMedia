@@ -1,5 +1,8 @@
-/** Hard-coded canonical; Astro `site` is set in astro.config.mjs to the same host. */
-export const canonicalSite = "https://www.ghostframe.media";
+/** Set at build time via Astro `site` (= env SITE_URL on Render). */
+export function siteOrigin(): string {
+  const s = import.meta.env.SITE;
+  return typeof s === "string" ? s.replace(/\/$/, "") : "";
+}
 
 export const appDownloadUrl =
   import.meta.env.PUBLIC_APP_DOWNLOAD_URL?.trim() ||

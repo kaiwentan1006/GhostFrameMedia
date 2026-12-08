@@ -6,7 +6,6 @@ interface Props {
   description: string;
   canonicalPath?: string;
   ogImage?: string;
-  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const {
@@ -16,11 +15,9 @@ const {
   ogImage = "/og.svg",
 } = Astro.props;
 
-import { canonicalSite } from "@/config/site";
-
-const site = Astro.site?.href?.replace(/\/$/, "") ?? canonicalSite;
-const canonical = new URL(canonicalPath, site).href;
-const ogUrl = new URL(ogImage, site).href;
+const site = Astro.site?.href?.replace(/\/$/, "") ?? "";
+const canonical = site ? new URL(canonicalPath, site).href : canonicalPath;
+const ogUrl = site ? new URL(ogImage, site).href : ogImage;
 const fullTitle = title.includes("GhostFrame") ? title : `${title} | GhostFrame`;
 
 const softwareJsonLd = {
@@ -28,29 +25,17 @@ const softwareJsonLd = {
   "@type": "SoftwareApplication",
   name: "GhostFrame",
   applicationCategory: "MultimediaApplication",
-  operatingSystem: "Windows, Linux, macOS (Colab)",
-  description:
-    "CPU-first AI synthetic image analysis and detector-bypass research toolkit with SIP, invisible watermark removal, and six precision tiers.",
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "USD",
-  },
-  featureList: [
-    "AI image detector bypass research (local ONNX ensemble)",
-    "SIP spectral identity preservation",
-    "OpenAI and SynthID-class invisible watermark removal",
-    "Six tiers: CPU/GPU Fast, Normal, Slow",
-    "Desktop app and Colab GPU workflow",
-  ],
+  operatingSystem: "Windows",
+  description,
+  url: site || undefined,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 };
 
 const orgJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "GhostFrame",
-  url: site,
-  logo: new URL("/favicon.svg", site).href,
+  ...(site ? { url: site } : {}),
 };
 
 const faqJsonLd = {
@@ -62,34 +47,11 @@ const faqJsonLd = {
       name: "What is GhostFrame?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "GhostFrame is a research-oriented toolkit for testing AI image detectors, removing invisible watermarks on images you own, and exporting deliverable JPEGs with quality contracts.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Does GhostFrame work on CPU only?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Yes. CPU Fast through CPU Slow run without a GPU. GPU tiers add MarkNull, SD latent refine, and forge on Colab or CUDA hosts.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Can GhostFrame remove OpenAI or SynthID watermarks?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "GhostFrame runs a CPU-first invisible watermark stack (frequency/DCT strikes) on all tiers, plus optional vendor tools on GPU for stronger removal. Results depend on source image and verification on your checker.",
+        text: description,
       },
     },
   ],
 };
-
-const extraJsonLd = Astro.props.jsonLd;
-const jsonLdBlocks = [softwareJsonLd, orgJsonLd, faqJsonLd];
-if (extraJsonLd) {
-  if (Array.isArray(extraJsonLd)) jsonLdBlocks.push(...extraJsonLd);
-  else jsonLdBlocks.push(extraJsonLd);
-}
 ---
 
 <!doctype html>
@@ -99,18 +61,24 @@ if (extraJsonLd) {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {site && <link rel="canonical" href={canonical} />}
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#0a0c10" />
     <meta name="generator" content={Astro.generator} />
 
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonical} />
+    {site && <meta property="og:url" content={canonical} />}
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogUrl} />
     <meta property="og:site_name" content="GhostFrame" />
-    <meta property="og:locale" content="en_US" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
@@ -118,44 +86,29 @@ if (extraJsonLd) {
     <meta name="twitter:image" content={ogUrl} />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
 
-    {
-      jsonLdBlocks.map((block) => (
-        <script type="application/ld+json" set:html={JSON.stringify(block)} />
-      ))
-    }
+    <script type="application/ld+json" set:html={JSON.stringify(softwareJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(orgJsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
   </head>
   <body>
-    <a
-      href="#main"
-      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-ghost-600 focus:px-4 focus:py-2 focus:text-ink-950"
-    >
-      Skip to content
-    </a>
+    <a href="#main" class="skip-link">Skip to content</a>
     <slot />
   </body>
 </html>
 
 <style is:global>
-  .sr-only {
+  .skip-link {
     position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border-width: 0;
+    left: -9999px;
+    z-index: 100;
+    padding: 0.75rem 1rem;
+    background: #3db896;
+    color: #0a0c10;
+    font-weight: 600;
   }
-  .focus\:not-sr-only:focus {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: 0;
-    overflow: visible;
-    clip: auto;
-    white-space: normal;
+  .skip-link:focus {
+    left: 1rem;
+    top: 1rem;
   }
 </style>

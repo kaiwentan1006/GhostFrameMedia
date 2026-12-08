@@ -1,21 +1,24 @@
 ---
 const year = new Date().getFullYear();
+const site = Astro.site?.href?.replace(/\/$/, "");
 ---
 
-<footer class="border-t border-ink-800 py-10">
-  <div class="container-page flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+<footer class="border-t border-white/[0.06] py-12">
+  <div class="container-page flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
     <div>
-      <p class="font-display text-lg font-semibold text-slate-200">GhostFrame</p>
-      <p class="mt-1 max-w-md text-sm text-slate-500">
-        <a href="https://www.ghostframe.media" class="text-slate-400 hover:text-ghost-400">ghostframe.media</a>
-        — AI detector bypass research, watermark removal, owned-content testing.
+      <p class="font-display text-xl text-white">GhostFrame</p>
+      <p class="mt-2 max-w-sm text-sm text-slate-500">
+        Synthetic-image detector research · watermark removal · measured export quality.
       </p>
     </div>
-    <nav class="flex flex-wrap gap-4 text-sm text-slate-400" aria-label="Footer">
-      <a href="#features" class="hover:text-ghost-400">Features</a>
-      <a href="#tiers" class="hover:text-ghost-400">Tiers</a>
-      <a href="#faq" class="hover:text-ghost-400">FAQ</a>
+    <nav class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400" aria-label="Footer">
+      <a href="#features" class="hover:text-white">Features</a>
+      <a href="#tiers" class="hover:text-white">Tiers</a>
+      <a href="#download" class="hover:text-white">Download</a>
+      <a href="#faq" class="hover:text-white">FAQ</a>
     </nav>
   </div>
-  <p class="container-page mt-8 text-xs text-slate-600">© {year} GhostFrame. Use responsibly on content you own or are authorized to test.</p>
+  <p class="container-page mt-10 text-xs text-slate-600">
+    © {year} GhostFrame{site ? ` · ${new URL(site).hostname}` : ""}. Use responsibly.
+  </p>
 </footer>

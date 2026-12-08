@@ -11,18 +11,15 @@ export default {
           700: "#2a3140",
         },
         ghost: {
+          300: "#9ce8d8",
           400: "#7dd3c0",
           500: "#3db896",
           600: "#2a9d7a",
         },
-        accent: {
-          400: "#a78bfa",
-          500: "#8b5cf6",
-        },
       },
       fontFamily: {
-        sans: ["Segoe UI", "system-ui", "-apple-system", "sans-serif"],
-        display: ["Georgia", "Cambria", "Times New Roman", "serif"],
+        sans: ['"DM Sans"', "system-ui", "sans-serif"],
+        display: ['"Instrument Serif"', "Georgia", "serif"],
       },
     },
   },

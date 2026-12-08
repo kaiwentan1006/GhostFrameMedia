@@ -22,7 +22,7 @@ Open `http://localhost:4321`.
 
 ```bash
 cd landing
-set SITE_URL=https://ghostframe.media   # canonical (production)
+# Copy .env.example → .env and set SITE_URL to your live origin (www or apex).
 npm run build
 ```
 
