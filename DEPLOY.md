@@ -40,9 +40,13 @@ Copy `.env.example` → `.env` locally for the same value.
 
 Users should download **`GhostFrame-Setup.exe`** (single installer), not a source zip.
 
-1. On a build machine: `scripts\build_desktop_exe.ps1` (Inno Setup 6 for the installer).
+1. On a build machine: `scripts\build_desktop_exe.bat` (Inno Setup 6 for the installer).
 2. Publish copies **`public/downloads/GhostFrame-Setup.exe`** and **`public/releases/manifest.json`** into this repo (via `scripts/publish_desktop_release.py` on the app repo, or manual copy).
 3. Commit and deploy. The landing page reads the manifest at build time and refreshes version/download client-side from `/releases/manifest.json`.
 4. The desktop app checks the same manifest on launch and offers to download and run a newer installer.
 
 Optional override: `PUBLIC_APP_DOWNLOAD_URL` — full URL to the installer if not using `public/downloads/`.
+
+## Content SEO
+
+The static build includes **10 indexed pages** (home + nine guides). After deploy, spot-check `sitemap-0.xml` lists every `/how-it-works/`, `/tiers/`, `/watermarks/`, etc. Use **one** GSC property matching `SITE_URL` and request indexing for key URLs after major content updates.
