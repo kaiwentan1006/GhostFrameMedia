@@ -3,7 +3,7 @@ import tailwind from "@astrojs/tailwind";
 import sitemap from "@astrojs/sitemap";
 
 const site =
-  process.env.SITE_URL?.replace(/\/$/, "") || "https://ghostframe.media";
+  process.env.SITE_URL?.replace(/\/$/, "") || "https://www.ghostframe.media";
 
 /** @type {import('astro').AstroUserConfig} */
 export default defineConfig({

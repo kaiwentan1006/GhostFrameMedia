@@ -16,7 +16,9 @@ const {
   ogImage = "/og.svg",
 } = Astro.props;
 
-const site = Astro.site?.href?.replace(/\/$/, "") ?? "https://ghostframe.media";
+import { canonicalSite } from "@/config/site";
+
+const site = Astro.site?.href?.replace(/\/$/, "") ?? canonicalSite;
 const canonical = new URL(canonicalPath, site).href;
 const ogUrl = new URL(ogImage, site).href;
 const fullTitle = title.includes("GhostFrame") ? title : `${title} | GhostFrame`;

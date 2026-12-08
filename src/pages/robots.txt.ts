@@ -3,7 +3,7 @@ import type { APIRoute } from "astro";
 export const prerender = true;
 
 export const GET: APIRoute = () => {
-  const site = (import.meta.env.SITE ?? "https://ghostframe.media").replace(/\/$/, "");
+  const site = (import.meta.env.SITE ?? "https://www.ghostframe.media").replace(/\/$/, "");
   const body = `User-agent: *
 Allow: /
 

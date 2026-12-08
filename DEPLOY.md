@@ -1,67 +1,74 @@
 # Deploy ghostframe.media on Render
 
+Repository: **[GhostFrameMedia](https://github.com/kaiwentan1006/GhostFrameMedia)** (site files at **repo root**, not `landing/`).
+
 | Host | URL |
 |------|-----|
-| **Canonical (SEO)** | https://ghostframe.media |
-| **Render default** | https://ghostframe.onrender.com |
+| **Canonical (SEO)** | **https://www.ghostframe.media** |
+| Apex | https://ghostframe.media → redirect to **www** in Render (recommended) |
+| Render default | https://ghostframe.onrender.com |
 
-All canonical tags, Open Graph URLs, `sitemap-index.xml`, and `robots.txt` use **`SITE_URL=https://ghostframe.media`** at build time.
+Set **`SITE_URL=https://www.ghostframe.media`** on every production build so `robots.txt`, sitemap, and canonical tags use **www** (must match the URL you use in the browser and Search Console).
 
-## 1. Create static site
-
-1. [Render Dashboard](https://dashboard.render.com) → **New** → **Static Site**.
-2. Connect your Git repository.
-3. Settings:
+## 1. Render static site
 
 | Field | Value |
 |-------|--------|
-| Name | `ghostframe-landing` |
-| **Root Directory** | `landing` |
+| **Root Directory** | *(leave empty — repo root)* |
 | **Build Command** | `npm install && npm run build` |
 | **Publish Directory** | `dist` |
 
-4. **Environment** → add:
+**Environment:**
 
 | Key | Value |
 |-----|--------|
-| `SITE_URL` | `https://ghostframe.media` |
+| `SITE_URL` | `https://www.ghostframe.media` |
 | `NODE_VERSION` | `20` |
+| `PUBLIC_APP_DOWNLOAD_URL` | *(optional)* full URL to `.zip` if not using `public/downloads/` |
 
-5. **Create Static Site** → wait for first deploy on `ghostframe.onrender.com`.
+**Redeploy** after changing `SITE_URL`.
 
-## 2. Custom domain (ghostframe.media)
+## 2. Custom domains
 
-1. Static site → **Settings** → **Custom Domains** → add `ghostframe.media` and `www.ghostframe.media` if you use www.
-2. At your DNS provider (registrar):
+1. Add **`www.ghostframe.media`** and **`ghostframe.media`** in Render.
+2. DNS per Render’s panel.
+3. Redirect **apex → www** (or www → apex — but pick **one** canonical; this project uses **www**).
+4. Redirect **ghostframe.onrender.com** → **https://www.ghostframe.media**.
 
-   - **Apex** `ghostframe.media`: use Render’s **A/ALIAS** records shown in the dashboard, **or**
-   - **CNAME** `www` → `ghostframe.onrender.com` (if using www only).
+## 3. Sitemap & Google Search Console
 
-3. Enable **HTTPS** (Let’s Encrypt) in Render when DNS is verified.
-4. **Redeploy** after DNS is live (no code change required if `SITE_URL` is already `https://ghostframe.media`).
+### What went wrong (common)
 
-### Optional: redirect Render URL to apex
+- GSC property is **`https://www.ghostframe.media`** but `SITE_URL` was **`https://ghostframe.media`** → sitemap listed apex URLs; robots pointed at apex sitemap. Fix: **`SITE_URL=https://www.ghostframe.media`** and redeploy.
+- Submitting only **`/sitemap-index.xml`** without the full URL can fail on some setups. Use the **full URL** below.
 
-In Render custom domains, set **ghostframe.onrender.com** to redirect to **https://ghostframe.media** so search engines consolidate on one host.
+### After redeploy, verify
 
-## 3. SEO after go-live
+1. https://www.ghostframe.media/robots.txt  
+   `Sitemap: https://www.ghostframe.media/sitemap-index.xml`
+2. https://www.ghostframe.media/sitemap-index.xml  
+   `<loc>https://www.ghostframe.media/sitemap-0.xml</loc>`
+3. https://www.ghostframe.media/sitemap-0.xml  
+   contains `https://www.ghostframe.media/`
 
-1. Open `https://ghostframe.media/sitemap-index.xml` — should list `https://ghostframe.media/`.
-2. Google Search Console → add property **ghostframe.media** → submit sitemap.
-3. Verify page source contains `<link rel="canonical" href="https://ghostframe.media/" />`.
+### Search Console
 
-## 4. Blueprint (optional)
+1. Add **URL prefix** property: `https://www.ghostframe.media`
+2. **Sitemaps** → submit exactly:  
+   `https://www.ghostframe.media/sitemap-index.xml`  
+   (not a relative path alone).
+3. If status was **Couldn’t fetch**, click the row → view details, then **Validate fix** after redeploy.
 
-Repo includes `landing/render.yaml` for **New → Blueprint** with the same settings.
+## 4. Windows app download
+
+1. Build or copy your desktop zip (e.g. `GhostFrame-portable-app.zip`).
+2. Place it at **`public/downloads/GhostFrame-portable-app.zip`** in this repo (or set `PUBLIC_APP_DOWNLOAD_URL` to a GitHub Release asset).
+3. Commit & push → landing **Download for Windows** button serves `/downloads/GhostFrame-portable-app.zip`.
 
 ## Local dev
 
-```bash
-cd landing
+```powershell
+$env:SITE_URL="https://www.ghostframe.media"
 npm install
-# PowerShell:
-$env:SITE_URL="https://ghostframe.media"
 npm run dev
 ```
-
-> **Note:** If `npm install` fails on Windows under paths with parentheses, build on Render or clone to a short path like `E:\ghostframe\landing`.

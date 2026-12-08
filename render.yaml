@@ -9,6 +9,6 @@ staticSites:
     pullRequestPreviewsEnabled: true
     envVars:
       - key: SITE_URL
-        value: https://ghostframe.media
+        value: https://www.ghostframe.media
       - key: NODE_VERSION
         value: "20"
