@@ -1,0 +1,14 @@
+# Render Blueprint — GhostFrame SEO landing
+# Repo root: connect in Render, set Blueprint path to landing/render.yaml OR copy to repo root.
+
+staticSites:
+  - name: ghostframe-landing
+    rootDir: landing
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    pullRequestPreviewsEnabled: true
+    envVars:
+      - key: SITE_URL
+        value: https://ghostframe.media
+      - key: NODE_VERSION
+        value: "20"

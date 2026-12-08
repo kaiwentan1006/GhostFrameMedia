@@ -1,0 +1,28 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Header from "@/components/Header.astro";
+import Hero from "@/components/Hero.astro";
+import Features from "@/components/Features.astro";
+import Tiers from "@/components/Tiers.astro";
+import Watermarks from "@/components/Watermarks.astro";
+import FAQ from "@/components/FAQ.astro";
+import GetStarted from "@/components/GetStarted.astro";
+import Footer from "@/components/Footer.astro";
+
+const title = "GhostFrame — AI Image Detector Bypass & Watermark Research Toolkit";
+const description =
+  "GhostFrame: CPU-first AI synthetic image detector bypass with SIP, six tiers, OpenAI and SynthID invisible watermark removal, DeepAI-style export tuning, Windows desktop and Colab GPU.";
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/">
+  <Header />
+  <main id="main">
+    <Hero />
+    <Features />
+    <Tiers />
+    <Watermarks />
+    <FAQ />
+    <GetStarted />
+  </main>
+  <Footer />
+</BaseLayout>

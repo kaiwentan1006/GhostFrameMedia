@@ -1,0 +1,43 @@
+---
+const steps = [
+  {
+    title: "Clone GhostFrame",
+    code: "git clone <your-repo> && cd GhostFrame",
+  },
+  {
+    title: "CPU install",
+    code: "pip install -r requirements-cpu.txt && pip install -e .",
+  },
+  {
+    title: "Run a tier",
+    code: 'ghostframe run input.jpg -o out.jpg --mode cpu_slow',
+  },
+];
+---
+
+<section id="get-started" class="scroll-mt-20 py-16 sm:py-24">
+  <div class="container-page">
+    <div class="rounded-3xl border border-ghost-600/30 bg-gradient-to-br from-ink-900 to-ink-950 p-8 sm:p-12">
+      <h2 class="font-display text-3xl font-bold text-white">Get started</h2>
+      <p class="mt-3 max-w-xl text-slate-400">
+        Download the portable zip or build the desktop app from the main repository. Host this landing
+        page on Render to test your domain while you iterate.
+      </p>
+      <div class="mt-8 grid gap-4 lg:grid-cols-3">
+        {
+          steps.map((s, i) => (
+            <article class="rounded-xl border border-ink-700 bg-ink-950/80 p-4">
+              <p class="text-xs font-semibold uppercase text-ghost-500">Step {i + 1}</p>
+              <h3 class="mt-2 font-semibold text-slate-200">{s.title}</h3>
+              <pre class="mt-3 overflow-x-auto rounded-lg bg-ink-800 p-3 text-xs text-slate-300"><code>{s.code}</code></pre>
+            </article>
+          ))
+        }
+      </div>
+      <p class="mt-8 text-sm text-slate-500">
+        Colab GPU: see <span class="text-slate-400">docs/COLAB.md</span> in the repository for forge,
+        MarkNull, and GhostFrame-portable.zip.
+      </p>
+    </div>
+  </div>
+</section>

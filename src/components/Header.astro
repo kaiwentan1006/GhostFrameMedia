@@ -1,0 +1,25 @@
+---
+const nav = [
+  { href: "#features", label: "Features" },
+  { href: "#tiers", label: "Six tiers" },
+  { href: "#watermarks", label: "Watermarks" },
+  { href: "#faq", label: "FAQ" },
+];
+---
+
+<header class="sticky top-0 z-40 border-b border-ink-800/80 bg-ink-950/90 backdrop-blur-md">
+  <div class="container-page flex h-16 items-center justify-between gap-4">
+    <a href="/" class="flex items-center gap-2 font-display text-lg font-semibold text-slate-100">
+      <img src="/favicon.svg" alt="" width="28" height="28" class="rounded-md" />
+      GhostFrame
+    </a>
+    <nav class="hidden items-center gap-6 text-sm text-slate-300 md:flex" aria-label="Primary">
+      {nav.map((item) => (
+        <a href={item.href} class="hover:text-ghost-400">
+          {item.label}
+        </a>
+      ))}
+    </nav>
+    <a href="#get-started" class="btn-primary text-xs sm:text-sm">Get started</a>
+  </div>
+</header>
