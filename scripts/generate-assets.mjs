@@ -3,10 +3,11 @@
 //   public/icon-512.png, public/icon-192.png, public/apple-touch-icon.png, public/favicon-32.png
 //
 // Run after changing page titles:  npm run assets   — then commit the PNGs.
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 import { pages } from "../src/data/pages.mjs";
+import { markGroup, markSvg } from "../src/data/brand.mjs";
 
 const root = process.cwd();
 const outOg = join(root, "public", "og");
@@ -29,12 +30,7 @@ function wrap(text, maxChars) {
   return lines;
 }
 
-const mark = (x, y, s) => `
-  <g transform="translate(${x} ${y}) scale(${s / 32})">
-    <rect x="0.5" y="0.5" width="31" height="31" rx="7" fill="#111316" stroke="#2f343c"/>
-    <path d="M9 13V9h4M23 13V9h-4M9 19v4h4M23 19v4h-4" stroke="#3db896" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    <rect x="14.5" y="14.5" width="3" height="3" rx="0.5" fill="#e8eaed"/>
-  </g>`;
+const mark = (x, y, s) => markGroup(x, y, s, "full");
 
 function ogSvg(title, path) {
   const lines = wrap(title, 26).slice(0, 3);
@@ -63,15 +59,21 @@ for (const p of pages) {
   await sharp(Buffer.from(ogSvg(p.ogTitle, p.path))).png({ compressionLevel: 9 }).toFile(join(outOg, `${p.og}.png`));
 }
 
-const iconSvg = (size) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${mark(0, 0, size)}</svg>`;
-for (const [name, size] of [
-  ["icon-512.png", 512],
-  ["icon-192.png", 192],
-  ["apple-touch-icon.png", 180],
-  ["favicon-32.png", 32],
+// Favicon SVG uses the compact mark; it's what browsers show at 16–32 px.
+writeFileSync(join(root, "public", "favicon.svg"), markSvg("compact") + "\n");
+
+for (const [name, size, variant] of [
+  ["icon-512.png", 512, "full"],
+  ["icon-192.png", 192, "full"],
+  ["apple-touch-icon.png", 180, "full"],
+  ["favicon-48.png", 48, "compact"],
+  ["favicon-32.png", 32, "compact"],
 ]) {
-  await sharp(Buffer.from(iconSvg(size))).png().toFile(join(root, "public", name));
+  // Render at 4× then downsample for crisp anti-aliasing at small sizes.
+  await sharp(Buffer.from(markSvg(variant, size * 4)), { density: 72 })
+    .resize(size, size)
+    .png()
+    .toFile(join(root, "public", name));
 }
 
-console.log(`[assets] wrote ${pages.length} OG images + 4 icons`);
+console.log(`[assets] wrote ${pages.length} OG images + 5 icons + favicon.svg`);
