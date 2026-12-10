@@ -25,7 +25,7 @@ export const pages = [
     h1: "Test AI image detectors and invisible watermarks on your own hardware",
     description:
       "Windows desktop toolkit for synthetic-image research: six processing tiers, invisible watermark removal stages, and SSIM-guarded exports. Free download.",
-    ogTitle: "AI image detector & watermark research toolkit",
+    ogTitle: "AI image detector bypass & watermark research toolkit",
     og: "home",
     updated: "2026-12-10",
     priority: 1.0,
