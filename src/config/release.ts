@@ -1,3 +1,5 @@
+import { statSync } from "node:fs";
+import { join } from "node:path";
 import manifest from "../../public/releases/manifest.json";
 import { siteOrigin } from "./site";
 
@@ -6,6 +8,9 @@ type ReleaseManifest = {
   released?: string;
   installer_path?: string;
   installer_url?: string;
+  sha256?: string;
+  min_version?: string;
+  release_notes?: string;
 };
 
 const m = manifest as ReleaseManifest;
@@ -13,6 +18,8 @@ const m = manifest as ReleaseManifest;
 /** Version baked in at site build time (updated by publish_desktop_release.py). */
 export const bundledReleaseVersion = m.version;
 export const bundledReleaseDate = m.released ?? "";
+export const bundledSha256 = m.sha256 ?? "";
+export const bundledReleaseNotes = m.release_notes ?? "";
 export const installerFileName = "GhostFrame-Setup.exe";
 
 export function installerDownloadHref(): string {
@@ -24,4 +31,27 @@ export function installerDownloadHref(): string {
 
   const origin = siteOrigin();
   return origin ? `${origin}${path}` : path;
+}
+
+/** Human-readable installer size when the file is present in public/ at build time. */
+export function installerSizeLabel(): string {
+  const path = m.installer_path;
+  if (!path || path.startsWith("http")) return "";
+  try {
+    // Bundled code runs from a build chunk, so resolve from the project root, not import.meta.url.
+    const file = join(process.cwd(), "public", path);
+    const bytes = statSync(file).size;
+    if (!bytes) return "";
+    return `${Math.round(bytes / 1_000_000)} MB`;
+  } catch {
+    return "";
+  }
+}
+
+/** Formats YYYY-MM-DD as e.g. "10 Dec 2026" without timezone drift. */
+export function formatDate(iso: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+  const [y, mo, d] = iso.split("-").map(Number);
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${d} ${months[mo - 1]} ${y}`;
 }

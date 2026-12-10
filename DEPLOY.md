@@ -38,15 +38,17 @@ Copy `.env.example` → `.env` locally for the same value.
 
 ## Windows installer + auto-update
 
-Users should download **`GhostFrame-Setup.exe`** (single installer), not a source zip.
+The installer (~300 MB) is **too large for GitHub** (100 MB file limit), so it is git-ignored and must be hosted outside this repo.
 
 1. On a build machine: `scripts\build_desktop_exe.bat` (Inno Setup 6 for the installer).
-2. Publish copies **`public/downloads/GhostFrame-Setup.exe`** and **`public/releases/manifest.json`** into this repo (via `scripts/publish_desktop_release.py` on the app repo, or manual copy).
-3. Commit and deploy. The landing page reads the manifest at build time and refreshes version/download client-side from `/releases/manifest.json`.
-4. The desktop app checks the same manifest on launch and offers to download and run a newer installer.
-
-Optional override: `PUBLIC_APP_DOWNLOAD_URL` — full URL to the installer if not using `public/downloads/`.
+2. Upload `GhostFrame-Setup.exe` to a public host — e.g. a GitHub Release on a **public** repo, Cloudflare R2, or S3.
+3. In `public/releases/manifest.json`, set `version`, `released`, `sha256`, and `installer_url` / `download_url` to the hosted file's URL (set `installer_path` to the same URL).
+4. In Render, set **`PUBLIC_APP_DOWNLOAD_URL`** to that URL, commit the manifest, and deploy.
+5. The download page reads the manifest at build time and refreshes version/checksum/link client-side; the desktop app checks the same manifest on launch.
 
 ## Content SEO
 
-The static build includes **10 indexed pages** (home + nine guides). After deploy, spot-check `sitemap-0.xml` lists every `/how-it-works/`, `/tiers/`, `/watermarks/`, etc. Use **one** GSC property matching `SITE_URL` and request indexing for key URLs after major content updates.
+- **Page metadata lives in one place:** `src/data/pages.mjs` (title, H1, description, `updated` date, OG slug, sitemap priority). The sitemap `lastmod`, page `<head>`, JSON-LD and OG images all read from it. Bump `updated` when you materially change a page.
+- **OG images and icons are PNGs** (social platforms don't render SVG). After adding a page or changing an `ogTitle`, run `npm run assets` and commit `public/og/*.png`.
+- **Build-time checks** (`scripts/verify-seo-build.mjs`, runs when `SITE_URL` is set): every registered page is built, in the sitemap, has a matching canonical, exactly one `<h1>`, a title ≤ 70 chars, a 70–165 char description, JSON-LD, an OG image, and no duplicate titles or descriptions. 404 is `noindex`.
+- After deploy, use **one** GSC property matching `SITE_URL`, resubmit `{SITE_URL}/sitemap-index.xml`, and request indexing for `/`, `/download/` and the guides.

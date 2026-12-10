@@ -1,73 +1,82 @@
 ---
 import { primaryNav } from "@/data/nav";
+import Logo from "@/components/Logo.astro";
 
 const pathname = Astro.url.pathname;
-const isActive = (href: string) =>
-  href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href);
+const isActive = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href));
 ---
 
-<header class="sticky top-0 z-50 border-b border-white/[0.06] bg-ink-950/80 backdrop-blur-xl">
-  <div class="container-page flex h-[4.25rem] items-center justify-between gap-4">
-    <a href="/" class="group flex items-center gap-3">
-      <img src="/favicon.svg" alt="" width="32" height="32" class="rounded-lg" />
-      <span class="font-display text-xl text-white transition group-hover:text-ghost-300"
-        >GhostFrame</span
-      >
+<header
+  class="sticky top-0 z-50 border-b border-ink-700/80 bg-ink-950/85 backdrop-blur-md supports-[backdrop-filter]:bg-ink-950/70"
+>
+  <div class="container-page flex h-16 items-center justify-between gap-6">
+    <a href="/" class="flex items-center gap-2.5 rounded-md" aria-label="GhostFrame home">
+      <Logo />
+      <span class="text-[15px] font-semibold tracking-tight text-fg">GhostFrame</span>
     </a>
 
-    <nav class="hidden items-center gap-6 lg:flex" aria-label="Primary">
-      {
-        primaryNav.map((item) => (
-          <a
-            href={item.href}
-            class:list={[
-              "text-sm font-medium transition hover:text-white",
-              isActive(item.href) ? "text-ghost-400" : "text-slate-400",
-            ]}
-            aria-current={isActive(item.href) ? "page" : undefined}
-          >
-            {item.label}
-          </a>
-        ))
-      }
+    <nav class="hidden flex-1 items-center justify-center lg:flex" aria-label="Primary">
+      <ul class="flex items-center gap-1">
+        {
+          primaryNav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class:list={[
+                  "rounded-md px-3 py-2 text-sm transition-colors",
+                  isActive(item.href) ? "text-fg" : "text-fg-muted hover:text-fg",
+                ]}
+                aria-current={isActive(item.href) ? "page" : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </nav>
 
-    <div class="flex items-center gap-3">
-      <a href="/#download" class="btn-primary hidden text-sm sm:inline-flex">Download</a>
+    <div class="flex items-center gap-2">
+      <a href="/download/" class="btn-primary hidden h-9 px-4 sm:inline-flex">
+        Download
+        <span class="sr-only">GhostFrame for Windows</span>
+      </a>
       <button
         type="button"
         id="menu-btn"
-        class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 text-slate-200 lg:hidden"
+        class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-ink-700 text-fg lg:hidden"
         aria-expanded="false"
         aria-controls="mobile-nav"
-        aria-label="Open menu"
       >
-        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M3 6h14M3 10h14M3 14h14"></path>
+        <span class="sr-only">Menu</span>
+        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path class="menu-open" d="M3 6h14M3 10h14M3 14h14" stroke-linecap="round"></path>
+          <path class="menu-close hidden" d="M5 5l10 10M15 5L5 15" stroke-linecap="round"></path>
         </svg>
       </button>
     </div>
   </div>
-  <nav
-    id="mobile-nav"
-    class="hidden border-t border-white/[0.06] bg-ink-950 px-5 py-4 lg:hidden"
-    aria-label="Mobile"
-  >
-    <ul class="flex flex-col gap-1">
+
+  <nav id="mobile-nav" class="hidden border-t border-ink-700 bg-ink-950 lg:hidden" aria-label="Mobile">
+    <ul class="container-page flex flex-col py-3">
       {
         primaryNav.map((item) => (
           <li>
             <a
               href={item.href}
-              class="block rounded-lg px-3 py-3 text-base font-medium text-slate-300 hover:bg-white/5"
+              class:list={[
+                "block border-b border-ink-800 py-3.5 text-[15px]",
+                isActive(item.href) ? "text-fg" : "text-fg-muted",
+              ]}
+              aria-current={isActive(item.href) ? "page" : undefined}
             >
               {item.label}
             </a>
           </li>
         ))
       }
-      <li class="pt-2">
-        <a href="/#download" class="btn-primary w-full">Download app</a>
+      <li class="pb-2 pt-4">
+        <a href="/download/" class="btn-primary btn-lg w-full">Download for Windows</a>
       </li>
     </ul>
   </nav>
@@ -77,15 +86,19 @@ const isActive = (href: string) =>
   const btn = document.getElementById("menu-btn");
   const panel = document.getElementById("mobile-nav");
   if (btn && panel) {
-    btn.addEventListener("click", () => {
-      const open = panel.classList.toggle("hidden") === false;
+    const set = (open: boolean) => {
+      panel.classList.toggle("hidden", !open);
       btn.setAttribute("aria-expanded", String(open));
+      btn.querySelector(".menu-open")?.classList.toggle("hidden", open);
+      btn.querySelector(".menu-close")?.classList.toggle("hidden", !open);
+    };
+    btn.addEventListener("click", () => set(panel.classList.contains("hidden")));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !panel.classList.contains("hidden")) {
+        set(false);
+        btn.focus();
+      }
     });
-    panel.querySelectorAll("a").forEach((a) => {
-      a.addEventListener("click", () => {
-        panel.classList.add("hidden");
-        btn.setAttribute("aria-expanded", "false");
-      });
-    });
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", (e) => e.matches && set(false));
   }
 </script>

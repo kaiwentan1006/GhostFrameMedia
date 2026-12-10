@@ -4,32 +4,22 @@ import { features } from "@/data/features";
 ---
 
 <PageLayout
-  title="GhostFrame features"
-  description="Detector-aware ONNX bypass, Spectral Identity Preservation, universal watermark removal, scanner consensus, Windows desktop installer, and Colab GPU forge."
-  canonicalPath="/features/"
+  path="/features/"
+  kicker="Product"
+  lede="Everything you need to evaluate synthetic-image detectors and invisible watermarks on your own hardware, without maintaining a Python environment on every workstation."
   breadcrumbs={[{ label: "Features" }]}
   related={[
-    { href: "/how-it-works/", label: "How it works", desc: "Pipeline from import to export." },
-    { href: "/windows-desktop/", label: "Windows app", desc: "Installer and auto-update." },
+    { href: "/how-it-works/", label: "How it works", desc: "The pipeline from import to export." },
+    { href: "/tiers/", label: "Tiers", desc: "Which features each tier includes." },
+    { href: "/download/", label: "Download", desc: "Windows 10 and 11, 64-bit." },
   ]}
 >
-  <p>
-    GhostFrame bundles capabilities researchers need when evaluating synthetic-image detectors and
-    invisible watermarks—without requiring a custom Python environment on every workstation.
-  </p>
-
   {
     features.map((f) => (
       <>
         <h2>{f.title}</h2>
         <p>
-          {f.body}
-          {f.href && (
-            <>
-              {" "}
-              <a href={f.href}>Read more →</a>
-            </>
-          )}
+          {f.body} <a href={f.href}>{f.label} →</a>
         </p>
       </>
     ))
@@ -37,8 +27,8 @@ import { features } from "@/data/features";
 
   <h2>What GhostFrame is not</h2>
   <ul>
-    <li>Not a guarantee of passing any third-party scanner or marketplace policy.</li>
-    <li>Not metadata-only “strip EXIF” tooling—latent and frequency watermarks are first-class.</li>
-    <li>Not a cloud SaaS; runs on your Windows PC and optional Colab notebooks you control.</li>
+    <li><strong>Not a guarantee.</strong> It doesn't promise to pass any third-party scanner or meet any marketplace policy.</li>
+    <li><strong>Not a metadata scrubber.</strong> Latent and frequency watermarks are handled directly; EXIF stripping alone isn't the goal.</li>
+    <li><strong>Not a cloud service.</strong> It runs on your Windows PC and in Colab notebooks you control.</li>
   </ul>
 </PageLayout>

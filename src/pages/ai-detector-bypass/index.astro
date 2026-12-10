@@ -3,52 +3,73 @@ import PageLayout from "@/layouts/PageLayout.astro";
 ---
 
 <PageLayout
-  title="AI image detector bypass research"
-  description="Reduce synthetic scores on local ONNX ensembles and DeepAI-style proxies with SIP, scanner consensus, deliverable guard, and tiered CPU/GPU modes."
-  canonicalPath="/ai-detector-bypass/"
-  breadcrumbs={[{ label: "AI detector bypass" }]}
+  path="/ai-detector-bypass/"
+  lede="AI image detectors assign a 'synthetic' score from statistical traces that generators leave behind. GhostFrame measures those scores on detectors you run locally, then lowers them within a quality floor, so you can study how robust detection really is."
+  breadcrumbs={[{ label: "Detector research" }]}
   related={[
-    { href: "/tiers/", label: "Tiers", desc: "CPU Slow and GPU Slow for maximum stack." },
-    { href: "/how-it-works/", label: "How it works", desc: "Full pipeline order." },
+    { href: "/tiers/", label: "Tiers", desc: "CPU Slow and GPU Slow run the full stack." },
+    { href: "/how-it-works/", label: "How it works", desc: "Where detector stages sit in the pipeline." },
+    { href: "/glossary/#consensus", label: "Scanner consensus", desc: "Why one score isn't enough." },
   ]}
 >
+  <h2>What "bypass" means here</h2>
   <p>
-    “Bypass” in GhostFrame means <strong>measurable reduction</strong> on detectors you configure—local ONNX
-    models, heatmap-style proxies, and optional web-surrogate training aligned with DeepAI- or
-    imagedetector-style sites. It is research tooling, not a promise to evade any specific commercial API.
+    In GhostFrame, bypass means a <strong>measurable reduction</strong> in synthetic scores on detectors you
+    configure: local ONNX models, heatmap-style proxies and optional surrogates trained to correlate with web-based
+    checkers. It's research tooling for evaluating detector robustness. It doesn't promise results against any
+    particular commercial service.
+  </p>
+
+  <h2>How detectors see an image</h2>
+  <p>
+    Most synthetic-image detectors are neural classifiers trained on real and generated images. They respond to
+    traces such as unusual frequency spectra, upsampling artifacts and texture statistics. That makes them sensitive
+    to changes a person can't see, and also means different detectors can disagree about the same image.
   </p>
 
   <h2>Local ONNX ensembles</h2>
   <p>
-    CPU tiers load public ONNX weights (when present in your build) and score images before and after
-    transforms. The pipeline optimizes against those objectives while
-    <a href="/glossary/#sip">SIP</a> limits visible damage to faces and structure.
+    From CPU Normal upward, GhostFrame loads ONNX detector weights (when they're included in your build) and scores
+    the image before and after each transform. Processing is driven by those measurements, while
+    <a href="/glossary/#sip">SIP</a> limits visible change to faces and structure.
   </p>
 
-  <h2>DeepAI-style and live scanner alignment</h2>
+  <h2>Proxies for web scanners</h2>
   <p>
-    For sites you cannot embed in ONNX, GhostFrame supports proxy losses and optional label training
-    (<code>ghostframe labels</code>) so local optimization correlates better with live uploads. CPU Slow and
-    GPU Slow add fuller <strong>scanner consensus</strong> and polish stages.
+    Many online checkers can't be run locally. For these, GhostFrame supports proxy objectives and optional label
+    training (<code>ghostframe labels</code>), so local scores track more closely with what a live DeepAI-style
+    service reports. CPU Slow and GPU Slow add full scanner consensus and polish stages.
+  </p>
+
+  <h2>Scanner consensus</h2>
+  <p>
+    Optimizing against one detector tends to overfit it: the score drops, but other detectors still flag the image.
+    <a href="/glossary/#consensus">Scanner consensus</a> combines several objectives, so results generalize better
+    across detectors instead of exploiting one model's blind spots.
   </p>
 
   <h2>Deliverable guard</h2>
   <p>
-    SSIM and related floors stop aggressive fingerprints changes from destroying the image. You trade some
-    theoretical bypass headroom for exports that remain usable—a deliberate product choice for research
-    deliverables.
+    SSIM floors stop aggressive changes from destroying the image. GhostFrame deliberately gives up some score
+    reduction to keep exports usable, because a result that only works by wrecking the image tells you little about
+    the detector.
   </p>
 
-  <h2>Recommended modes</h2>
-  <ul>
-    <li>Iteration on Windows: <strong>CPU Normal</strong> or <strong>CPU Slow</strong></li>
-    <li>Maximum tuning with forge: <strong>GPU Slow</strong> on <a href="/gpu-colab/">Colab</a></li>
-    <li>Watermark-only workflows: any tier (bypass stages can be lighter when watermark stage dominates)</li>
-  </ul>
+  <h2>Recommended tiers</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Goal</th><th>Tier</th></tr></thead>
+      <tbody>
+        <tr><td>Iterating on Windows</td><td><a href="/tiers/#cpu-normal">CPU Normal</a> or <a href="/tiers/#cpu-slow">CPU Slow</a></td></tr>
+        <tr><td>Most thorough tuning</td><td><a href="/tiers/#gpu-slow">GPU Slow</a> on <a href="/gpu-colab/">Colab</a></td></tr>
+        <tr><td>Watermark-only workflows</td><td>Any tier</td></tr>
+      </tbody>
+    </table>
+  </div>
 
   <h2>Validate honestly</h2>
   <p>
-    Always re-test on the scanner you care about. Detector APIs change; GhostFrame logs help you reproduce
-    runs but cannot certify future third-party behavior.
+    Always re-test on the scanner you care about. Detector APIs change without notice, and GhostFrame's logs let you
+    reproduce a run but can't certify how a third-party service will behave later.
   </p>
 </PageLayout>

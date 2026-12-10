@@ -10,12 +10,15 @@
     "dev": "astro dev",
     "build": "astro build && node scripts/verify-seo-build.mjs",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "assets": "node scripts/generate-assets.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.4",
     "@astrojs/sitemap": "^3.2.1",
     "@astrojs/tailwind": "^5.1.4",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
     "astro": "^5.1.1",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.2"

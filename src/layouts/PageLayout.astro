@@ -3,60 +3,118 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
-import GetStarted from "@/components/GetStarted.astro";
 import RelatedLinks from "@/components/RelatedLinks.astro";
+import CtaBand from "@/components/CtaBand.astro";
+import { getPage } from "@/data/pages.mjs";
+import { formatDate } from "@/config/release";
 import type { FaqItem } from "@/data/faqs";
 
-interface Crumb {
-  label: string;
-  href?: string;
-}
-
 interface Props {
-  title: string;
-  description: string;
-  canonicalPath: string;
-  breadcrumbs: Crumb[];
+  path: string;
+  /** Optional section label shown above the H1, e.g. "Guide". */
+  kicker?: string;
+  /** Intro paragraph under the H1; defaults to the meta description. */
+  lede?: string;
+  breadcrumbs?: { label: string; href?: string }[];
   faqItems?: FaqItem[];
   related?: { href: string; label: string; desc: string }[];
-  showDownloadCta?: boolean;
+  schema?: "article" | "software" | "basic";
+  toc?: boolean;
+  cta?: boolean;
 }
 
 const {
-  title,
-  description,
-  canonicalPath,
+  path,
+  kicker = "Guide",
+  lede,
   breadcrumbs,
   faqItems,
   related = [],
-  showDownloadCta = true,
+  schema = "article",
+  toc = true,
+  cta = true,
 } = Astro.props;
+
+const page = getPage(path);
+const crumbs = breadcrumbs ?? [{ label: page.h1 }];
 ---
 
-<BaseLayout
-  {title}
-  {description}
-  {canonicalPath}
-  {faqItems}
-  breadcrumbs={breadcrumbs}
-  includeSoftwareSchema={false}
->
+<BaseLayout {page} {schema} {faqItems} breadcrumbs={crumbs}>
   <Header />
   <main id="main">
-    <div class="border-b border-white/[0.06] bg-ink-900/30">
-      <div class="container-page py-10 sm:py-14">
-        <Breadcrumbs items={breadcrumbs} />
-        <h1 class="mt-6 max-w-3xl font-display text-4xl text-white sm:text-5xl text-balance">{title}</h1>
-        <p class="mt-5 max-w-2xl text-lg text-slate-400 leading-relaxed">{description}</p>
+    <header class="relative border-b border-ink-700">
+      <div class="bg-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+      <div class="container-page relative pb-12 pt-10 sm:pb-16 sm:pt-14">
+        <Breadcrumbs items={crumbs} />
+        <p class="kicker mt-10">{kicker}</p>
+        <h1 class="mt-3 max-w-3xl text-display-md">{page.h1}</h1>
+        <p class="lede mt-5 max-w-2xl">{lede ?? page.description}</p>
+        <p class="mt-6 font-mono text-xs text-fg-subtle">
+          Last updated <time datetime={page.updated}>{formatDate(page.updated)}</time>
+        </p>
+      </div>
+    </header>
+
+    <div class="container-page py-14 sm:py-20">
+      <div class:list={["grid gap-12", toc && "lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-16"]}>
+        <article class="prose-doc min-w-0" data-doc>
+          <slot />
+        </article>
+        {
+          toc && (
+            <aside class="hidden lg:block" aria-labelledby="toc-heading">
+              <div class="invisible sticky top-24" data-toc-wrap>
+                <p id="toc-heading" class="font-mono text-xs uppercase tracking-[0.08em] text-fg-subtle">
+                  On this page
+                </p>
+                <ol class="mt-4 space-y-2 border-l border-ink-700 text-sm" data-toc />
+              </div>
+            </aside>
+          )
+        }
       </div>
     </div>
-    <article class="section-pad">
-      <div class="container-page prose-page max-w-3xl">
-        <slot />
-      </div>
-    </article>
+
     {related.length > 0 && <RelatedLinks links={related} />}
-    {showDownloadCta && <GetStarted />}
+    {cta && <CtaBand />}
   </main>
   <Footer />
 </BaseLayout>
+
+<script>
+  // Progressive enhancement: build the table of contents from the article's h2s.
+  const doc = document.querySelector<HTMLElement>("[data-doc]");
+  const wrap = document.querySelector<HTMLElement>("[data-toc-wrap]");
+  const list = document.querySelector<HTMLOListElement>("[data-toc]");
+  if (doc && wrap && list) {
+    const heads = Array.from(doc.querySelectorAll<HTMLHeadingElement>("h2"));
+    if (heads.length >= 3) {
+      const slug = (s: string) =>
+        s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      const links = heads.map((h) => {
+        if (!h.id) h.id = slug(h.textContent ?? "");
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = `#${h.id}`;
+        a.textContent = h.textContent;
+        a.className = "-ml-px block border-l border-transparent pl-4 text-fg-subtle transition-colors hover:text-fg";
+        li.append(a);
+        list.append(li);
+        return a;
+      });
+      wrap.classList.remove("invisible");
+      const setActive = (id: string) =>
+        links.forEach((a) => {
+          const on = a.hash === `#${id}`;
+          a.classList.toggle("text-fg", on);
+          a.classList.toggle("border-ghost-400", on);
+          a.classList.toggle("text-fg-subtle", !on);
+        });
+      const io = new IntersectionObserver(
+        (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+        { rootMargin: "-80px 0px -70% 0px" },
+      );
+      heads.forEach((h) => io.observe(h));
+    }
+  }
+</script>

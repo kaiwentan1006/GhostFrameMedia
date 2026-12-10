@@ -3,68 +3,176 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: dark;
+  }
   html {
     @apply scroll-smooth antialiased;
-    font-feature-settings: "kern" 1, "liga" 1;
+    text-rendering: optimizeLegibility;
+    -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-ink-950 text-slate-300 font-sans leading-relaxed;
+    @apply bg-ink-950 font-sans text-[15px] leading-relaxed text-fg-muted sm:text-base;
   }
   h1,
   h2,
-  h3 {
-    @apply text-balance text-slate-50;
+  h3,
+  h4 {
+    @apply font-semibold text-fg;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* Grids default to one shrinkable column so content can't force horizontal overflow on mobile.
+     :where() keeps specificity at 0, so any grid-cols-* utility still wins at its breakpoint. */
+  :where(.grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  ::selection {
+    @apply bg-ghost-500/30 text-fg;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-ghost-500;
+    @apply rounded-[4px] outline outline-2 outline-offset-2 outline-ghost-400;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
   }
 }
 
 @layer components {
   .container-page {
-    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+    @apply mx-auto w-full max-w-page px-5 sm:px-8;
   }
-  .section-pad {
-    @apply py-20 sm:py-28;
+  .section {
+    @apply py-20 sm:py-24 lg:py-28;
   }
-  .eyebrow {
-    @apply text-xs font-semibold uppercase tracking-[0.2em] text-ghost-500;
+  .rule {
+    @apply border-ink-700;
+  }
+
+  /* Small monospace label that sits above a heading */
+  .kicker {
+    @apply font-mono text-xs font-medium uppercase tracking-[0.08em] text-ghost-400;
+  }
+  .section-title {
+    @apply text-display-md text-fg;
+  }
+  .lede {
+    @apply text-lg leading-relaxed text-fg-muted;
+  }
+
+  .btn {
+    @apply inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md px-5 text-sm font-medium transition-colors duration-150;
+  }
+  .btn-lg {
+    @apply h-12 px-6 text-[15px];
   }
   .btn-primary {
-    @apply inline-flex min-h-[48px] items-center justify-center rounded-full bg-ghost-500 px-7 text-sm font-semibold text-ink-950 shadow-lg shadow-ghost-600/20 transition hover:bg-ghost-400 hover:shadow-ghost-500/25 active:scale-[0.98];
+    @apply btn bg-ghost-500 text-ink-950 hover:bg-ghost-400;
   }
   .btn-secondary {
-    @apply inline-flex min-h-[48px] items-center justify-center rounded-full border border-slate-600 bg-ink-900/50 px-7 text-sm font-semibold text-slate-100 backdrop-blur-sm transition hover:border-ghost-500/60 hover:text-ghost-300 active:scale-[0.98];
+    @apply btn border border-ink-600 bg-ink-900 text-fg hover:border-fg-subtle hover:bg-ink-800;
   }
-  .card {
-    @apply rounded-2xl border border-white/[0.06] bg-ink-900/40 p-6 backdrop-blur-sm transition hover:border-white/10;
+  .btn-ghost {
+    @apply btn px-3 text-fg-muted hover:text-fg;
   }
-  .prose-page h2 {
-    @apply mt-12 font-display text-2xl text-white first:mt-0 sm:text-3xl;
+
+  .panel {
+    @apply rounded-lg border border-ink-700 bg-ink-900;
   }
-  .prose-page h3 {
-    @apply mt-8 text-xl font-semibold text-slate-100;
+  .link {
+    @apply text-fg underline decoration-ink-600 underline-offset-[3px] transition-colors hover:decoration-ghost-400;
   }
-  .prose-page p {
-    @apply mt-4 text-slate-400 leading-relaxed;
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wide;
   }
-  .prose-page ul,
-  .prose-page ol {
-    @apply mt-4 list-outside space-y-2 pl-5 text-slate-400;
+  .badge-cpu {
+    @apply badge border-ghost-600/40 bg-ghost-500/10 text-ghost-300;
   }
-  .prose-page ul {
-    @apply list-disc;
+  .badge-gpu {
+    @apply badge border-amber-500/40 bg-amber-500/10 text-amber-300;
   }
-  .prose-page ol {
-    @apply list-decimal;
+  .badge-neutral {
+    @apply badge border-ink-600 bg-ink-800 text-fg-muted;
   }
-  .prose-page a {
-    @apply text-ghost-400 underline decoration-ghost-600/40 underline-offset-2 hover:text-ghost-300;
+
+  /* Subtle engineering-paper grid for hero backgrounds */
+  .bg-grid {
+    background-image: linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
   }
-  .prose-page strong {
-    @apply font-semibold text-slate-200;
+
+  /* Long-form content */
+  .prose-doc {
+    @apply max-w-prose text-[16px] leading-[1.75] text-fg-muted;
   }
-  .prose-page code {
-    @apply rounded bg-ink-800 px-1.5 py-0.5 text-sm text-ghost-400;
+  .prose-doc > * + * {
+    @apply mt-5;
+  }
+  .prose-doc h2 {
+    @apply mt-14 scroll-mt-24 border-t border-ink-700 pt-10 text-2xl tracking-tight text-fg first:mt-0 first:border-0 first:pt-0;
+  }
+  .prose-doc h3 {
+    @apply mt-9 scroll-mt-24 text-lg text-fg;
+  }
+  .prose-doc h2 + *,
+  .prose-doc h3 + * {
+    @apply mt-4;
+  }
+  .prose-doc a:not(.btn):not(.not-prose a) {
+    @apply text-fg underline decoration-ghost-600/60 underline-offset-[3px] transition-colors hover:decoration-ghost-300;
+  }
+  .prose-doc strong {
+    @apply font-semibold text-fg;
+  }
+  .prose-doc ul,
+  .prose-doc ol:not(.not-prose) {
+    @apply space-y-2 pl-5;
+  }
+  .prose-doc ul:not(.not-prose) {
+    @apply list-disc marker:text-ink-600;
+  }
+  .prose-doc ol:not(.not-prose) {
+    @apply list-decimal marker:font-mono marker:text-sm marker:text-fg-subtle;
+  }
+  .prose-doc li {
+    @apply pl-1;
+  }
+  .prose-doc :where(p, li, td, blockquote) > code {
+    @apply rounded border border-ink-700 bg-ink-850 px-1.5 py-px font-mono text-[0.85em] text-fg;
+  }
+  .prose-doc table {
+    @apply w-full border-collapse text-left text-sm;
+  }
+  .prose-doc th {
+    @apply border-b border-ink-600 py-3 pr-4 font-mono text-xs font-medium uppercase tracking-wide text-fg-subtle;
+  }
+  .prose-doc td {
+    @apply border-b border-ink-700 py-3 pr-4 align-top text-fg-muted;
+  }
+  .prose-doc td:first-child {
+    @apply font-medium text-fg;
+  }
+  .prose-doc blockquote,
+  .callout {
+    @apply rounded-md border border-ink-700 border-l-ghost-500 bg-ink-900 px-5 py-4 text-[15px] text-fg-muted;
+    border-left-width: 2px;
+  }
+  .callout-warn {
+    @apply border-l-amber-400;
+  }
+  .table-wrap {
+    @apply -mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0;
   }
 }

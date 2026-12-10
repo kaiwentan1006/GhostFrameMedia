@@ -1,0 +1,36 @@
+---
+import { watermarkPhases } from "@/data/watermark-phases";
+---
+
+<ol class="not-prose relative space-y-0">
+  {
+    watermarkPhases.map((p, i) => (
+      <li class="relative flex gap-5 pb-7 last:pb-0">
+        {i < watermarkPhases.length - 1 && (
+          <span class="absolute left-[1.0625rem] top-10 h-[calc(100%-2.5rem)] w-px bg-ink-700" aria-hidden="true" />
+        )}
+        <span
+          class:list={[
+            "flex h-[2.125rem] w-[2.125rem] shrink-0 items-center justify-center rounded-md border font-mono text-sm font-medium",
+            p.host === "CPU"
+              ? "border-ghost-600/50 bg-ghost-500/10 text-ghost-300"
+              : "border-amber-500/40 bg-amber-500/10 text-amber-300",
+          ]}
+          aria-hidden="true"
+        >
+          {p.id}
+        </span>
+        <div class="pt-1">
+          <p class="flex flex-wrap items-center gap-2.5">
+            <span class="font-medium text-fg">
+              <span class="sr-only">Phase {p.id}: </span>
+              {p.name}
+            </span>
+            <span class={p.host === "CPU" ? "badge-cpu" : "badge-gpu"}>{p.host}</span>
+          </p>
+          <p class="mt-1.5 text-sm leading-relaxed text-fg-muted">{p.text}</p>
+        </div>
+      </li>
+    ))
+  }
+</ol>

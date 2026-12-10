@@ -1,0 +1,70 @@
+---
+import { tiers } from "@/data/tiers";
+---
+
+<!-- Desktop/tablet: comparison table. Mobile: stacked cards. Same data, real HTML table for search engines. -->
+<div class="not-prose">
+  <div class="hidden overflow-hidden rounded-lg border border-ink-700 md:block">
+    <table class="w-full border-collapse text-left text-sm">
+      <caption class="sr-only">GhostFrame tiers: compute, what each adds, where it runs and best use</caption>
+      <thead class="bg-ink-900">
+        <tr class="font-mono text-[11px] uppercase tracking-[0.08em] text-fg-subtle">
+          <th scope="col" class="w-44 px-5 py-3.5 font-medium">Tier</th>
+          <th scope="col" class="px-5 py-3.5 font-medium">Adds on top of the tier before</th>
+          <th scope="col" class="w-52 px-5 py-3.5 font-medium">Runs on</th>
+          <th scope="col" class="hidden w-64 px-5 py-3.5 font-medium lg:table-cell">Best for</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-ink-700">
+        {
+          tiers.map((t, i) => (
+            <tr id={t.slug} class:list={["scroll-mt-28 align-top", i === 3 && "border-t-2 border-t-ink-600"]}>
+              <th scope="row" class="px-5 py-5 font-normal">
+                <span class="block font-medium text-fg">{t.name}</span>
+                <span class="mt-2 flex items-center gap-2">
+                  <span class={t.compute === "GPU" ? "badge-gpu" : "badge-cpu"}>{t.compute}</span>
+                  <span class="text-xs text-fg-subtle">{t.tag}</span>
+                </span>
+              </th>
+              <td class="px-5 py-5">
+                <ul class="space-y-1.5 text-fg-muted">
+                  {t.adds.map((a) => (
+                    <li class="flex gap-2.5">
+                      <span class="mt-[0.6em] h-1 w-1 shrink-0 rounded-full bg-fg-subtle" aria-hidden="true" />
+                      {a}
+                    </li>
+                  ))}
+                </ul>
+              </td>
+              <td class="px-5 py-5 text-fg-muted">{t.runsOn}</td>
+              <td class="hidden px-5 py-5 text-fg-muted lg:table-cell">{t.bestFor}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <ul class="grid gap-3 md:hidden" aria-label="GhostFrame tiers">
+    {
+      tiers.map((t) => (
+        <li class="panel p-5">
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="font-medium text-fg">{t.name}</h3>
+            <span class={t.compute === "GPU" ? "badge-gpu" : "badge-cpu"}>{t.compute}</span>
+          </div>
+          <p class="mt-2 text-sm text-fg-muted">{t.summary}</p>
+          <ul class="mt-4 space-y-1.5 text-sm text-fg-muted">
+            {t.adds.map((a) => (
+              <li class="flex gap-2.5">
+                <span class="mt-[0.6em] h-1 w-1 shrink-0 rounded-full bg-fg-subtle" aria-hidden="true" />
+                {a}
+              </li>
+            ))}
+          </ul>
+          <p class="mt-4 border-t border-ink-700 pt-3 font-mono text-xs text-fg-subtle">{t.runsOn}</p>
+        </li>
+      ))
+    }
+  </ul>
+</div>

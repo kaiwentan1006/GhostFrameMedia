@@ -1,0 +1,176 @@
+---
+import PageLayout from "@/layouts/PageLayout.astro";
+import {
+  bundledReleaseDate,
+  bundledReleaseVersion,
+  bundledSha256,
+  bundledReleaseNotes,
+  formatDate,
+  installerDownloadHref,
+  installerFileName,
+  installerSizeLabel,
+} from "@/config/release";
+
+const href = installerDownloadHref();
+const size = installerSizeLabel();
+const specs = [
+  { k: "Version", v: bundledReleaseVersion, id: "gf-ver" },
+  { k: "Released", v: bundledReleaseDate ? formatDate(bundledReleaseDate) : "—", id: "gf-date" },
+  { k: "File", v: installerFileName },
+  ...(size ? [{ k: "Size", v: size }] : []),
+  { k: "Platform", v: "Windows 10 / 11, 64-bit" },
+  { k: "License", v: "MIT · Free" },
+];
+---
+
+<PageLayout
+  path="/download/"
+  kicker="Download"
+  lede="One self-contained installer. No Python, no zip archives, no terminal. CPU tiers work out of the box, and the app updates itself when a new release is published."
+  breadcrumbs={[{ label: "Download" }]}
+  schema="software"
+  toc={false}
+  cta={false}
+  related={[
+    { href: "/windows-desktop/", label: "The Windows app", desc: "What's included locally and how updates work." },
+    { href: "/tiers/", label: "Choose a tier", desc: "CPU Fast through GPU Slow, compared." },
+    { href: "/responsible-use/", label: "Responsible use", desc: "Read this before processing any images." },
+  ]}
+>
+  <div class="not-prose grid gap-6 lg:grid-cols-[1fr_1fr]">
+    <div class="panel p-6 sm:p-8">
+      <div class="flex items-center gap-4">
+        <span class="flex h-12 w-12 items-center justify-center rounded-lg border border-ink-600 bg-ink-850" aria-hidden="true">
+          <svg class="h-6 w-6 text-fg" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M1 2.3 6.6 1.5v5.4H1V2.3Zm6.3-.9L15 .3v6.6H7.3V1.4ZM1 7.6h5.6V13L1 12.2V7.6Zm6.3 0H15v6.6l-7.7-1.1V7.6Z"></path>
+          </svg>
+        </span>
+        <div>
+          <p class="font-medium text-fg">GhostFrame for Windows</p>
+          <p class="font-mono text-xs text-fg-subtle">Desktop installer</p>
+        </div>
+      </div>
+
+      <dl class="mt-7 divide-y divide-ink-700 border-y border-ink-700 text-sm">
+        {
+          specs.map((s) => (
+            <div class="flex justify-between gap-4 py-2.5">
+              <dt class="text-fg-subtle">{s.k}</dt>
+              <dd class="text-right font-mono text-[13px] text-fg" id={s.id}>{s.v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <a id="gf-download-btn" href={href} class="btn-primary btn-lg mt-7 w-full" download>
+        <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 2v8m0 0 3.5-3.5M8 10 4.5 6.5M2.5 13.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        Download {installerFileName}
+      </a>
+      <p class="mt-4 text-center text-xs leading-relaxed text-fg-subtle">
+        By downloading you agree to the <a href="/responsible-use/" class="underline underline-offset-2 hover:text-fg-muted">responsible use policy</a>.
+      </p>
+    </div>
+
+    <div class="flex flex-col gap-6">
+      {
+        bundledSha256 && (
+          <div class="panel p-6">
+            <p class="font-mono text-xs uppercase tracking-[0.08em] text-fg-subtle">SHA-256 checksum</p>
+            <div class="mt-3 flex items-start gap-3">
+              <code id="gf-sha" class="min-w-0 flex-1 break-all font-mono text-[12.5px] leading-relaxed text-fg">
+                {bundledSha256}
+              </code>
+              <button
+                type="button"
+                class="btn-secondary h-8 shrink-0 px-3 text-xs"
+                data-copy="#gf-sha"
+                aria-label="Copy checksum"
+              >
+                Copy
+              </button>
+            </div>
+            <p class="mt-5 text-sm text-fg-muted">Verify in PowerShell before running the installer:</p>
+            <pre class="mt-2 overflow-x-auto rounded-md border border-ink-700 bg-ink-950 px-4 py-3 font-mono text-[12.5px] text-fg"><code>Get-FileHash .\{installerFileName} -Algorithm SHA256</code></pre>
+          </div>
+        )
+      }
+      <div class="panel p-6">
+        <p class="font-mono text-xs uppercase tracking-[0.08em] text-fg-subtle">Requirements</p>
+        <ul class="mt-3 space-y-2 text-sm text-fg-muted">
+          <li>Windows 10 or Windows 11, 64-bit</li>
+          <li>No GPU required for CPU tiers</li>
+          <li>Optional: a Google account for GPU tiers on Colab</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h2>Install in three steps</h2>
+  <ol>
+    <li><strong>Download</strong> <code>{installerFileName}</code> and, ideally, compare its SHA-256 checksum with the one above.</li>
+    <li><strong>Run the installer.</strong> It installs to your user profile and doesn't need a separate Python setup.</li>
+    <li><strong>Open an image, choose a tier, export.</strong> Start with CPU Fast to check your workflow, then move up.</li>
+  </ol>
+
+  <h2>Windows SmartScreen</h2>
+  <p>
+    SmartScreen may show a prompt on first run while a new release builds reputation. If the checksum matches the one on
+    this page, choose <em>More info → Run anyway</em>. If it doesn't match, don't run the file. Download it again from
+    this page instead.
+  </p>
+
+  <h2>Automatic updates</h2>
+  <p>
+    On launch, the app reads the public <a href="/releases/manifest.json">release manifest</a>. When a newer version is
+    published, it offers to download and run the new installer. There's nothing to unzip and no manual reinstall.
+  </p>
+  {bundledReleaseNotes && (
+    <>
+      <h2>What's new in {bundledReleaseVersion}</h2>
+      <p>{bundledReleaseNotes}</p>
+    </>
+  )}
+
+  <h2>Need a GPU?</h2>
+  <p>
+    The installer covers the three CPU tiers. GPU Fast, Normal and Slow run on Google Colab or another CUDA host. See
+    <a href="/gpu-colab/">GPU tiers on Colab</a> for setup.
+  </p>
+</PageLayout>
+
+<script is:inline>
+  (function () {
+    // Keep version and link fresh if the manifest changed after this page was built.
+    fetch("/releases/manifest.json", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (m) {
+        if (!m || !m.version) return;
+        var v = document.getElementById("gf-ver");
+        if (v) v.textContent = m.version;
+        var d = document.getElementById("gf-date");
+        if (d && /^\d{4}-\d{2}-\d{2}$/.test(m.released || "")) {
+          var parts = m.released.split("-");
+          var mon = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+parts[1] - 1];
+          d.textContent = +parts[2] + " " + mon + " " + parts[0];
+        }
+        var s = document.getElementById("gf-sha");
+        if (s && m.sha256) s.textContent = m.sha256;
+        var b = document.getElementById("gf-download-btn");
+        var p = m.installer_path || m.installer_url;
+        if (b && p) b.setAttribute("href", p);
+      })
+      .catch(function () {});
+    document.querySelectorAll("[data-copy]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var el = document.querySelector(btn.getAttribute("data-copy"));
+        if (!el || !navigator.clipboard) return;
+        navigator.clipboard.writeText(el.textContent.trim()).then(function () {
+          btn.textContent = "Copied";
+          setTimeout(function () { btn.textContent = "Copy"; }, 1600);
+        });
+      });
+    });
+  })();
+</script>

@@ -1,39 +1,57 @@
 ---
 import PageLayout from "@/layouts/PageLayout.astro";
-import TierGrid from "@/components/TierGrid.astro";
+import TierTable from "@/components/TierTable.astro";
 ---
 
 <PageLayout
-  title="Six GhostFrame tiers (CPU and GPU)"
-  description="Compare CPU Fast, Normal, Slow and GPU Fast, Normal, Slow. Cumulative pipeline stages, watermark phases, SIP, scanner consensus, and Colab forge."
-  canonicalPath="/tiers/"
+  path="/tiers/"
+  lede="GhostFrame has three CPU tiers and three GPU tiers. They're cumulative: each tier runs every stage of the tiers before it, then adds more. Choose the lightest tier that does the job and move up only when you need to."
   breadcrumbs={[{ label: "Tiers" }]}
   related={[
-    { href: "/gpu-colab/", label: "GPU on Colab", desc: "When to use GPU Slow." },
-    { href: "/watermarks/", label: "Watermarks", desc: "Runs on every tier." },
+    { href: "/gpu-colab/", label: "GPU tiers on Colab", desc: "Setup for GPU Fast, Normal and Slow." },
+    { href: "/how-it-works/", label: "How it works", desc: "Where each stage sits in the pipeline." },
+    { href: "/watermarks/", label: "Watermark phases", desc: "Runs on every tier." },
   ]}
 >
-  <p>
-    Tiers are <strong>cumulative</strong>: GPU Slow includes every stage from GPU Normal, CPU Slow, and below.
-    Pick the slowest tier your hardware can run when you need maximum effect; pick Fast tiers for iteration
-    speed.
-  </p>
+  <h2>Comparison</h2>
+  <p>Read top to bottom: each row adds stages to the row above it.</p>
+  <TierTable />
 
-  <h2>Tier comparison</h2>
-  <div class="not-prose -mx-0">
-    <TierGrid />
+  <h2>How to choose</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>If you want to…</th><th>Use</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Check a workflow quickly</td><td><a href="#cpu-fast">CPU Fast</a></td></tr>
+        <tr><td>Do everyday detector research on a laptop</td><td><a href="#cpu-normal">CPU Normal</a></td></tr>
+        <tr><td>Get the strongest result without a GPU</td><td><a href="#cpu-slow">CPU Slow</a></td></tr>
+        <tr><td>Try latent refinement and GPU watermark phases</td><td><a href="#gpu-fast">GPU Fast</a> on Colab</td></tr>
+        <tr><td>Run SIP on GPU before committing to forge</td><td><a href="#gpu-normal">GPU Normal</a> on Colab</td></tr>
+        <tr><td>Run the most thorough pass available</td><td><a href="#gpu-slow">GPU Slow</a> on Colab</td></tr>
+      </tbody>
+    </table>
   </div>
 
-  <h2>Choosing a tier</h2>
-  <ul>
-    <li><strong>Windows only, no GPU:</strong> CPU Normal or CPU Slow for detector work; any tier for watermark CPU phases.</li>
-    <li><strong>DeepAI / imagedetector research:</strong> CPU Slow locally, or GPU Slow on Colab with consensus tuning.</li>
-    <li><strong>OpenAI / SynthID watermarks:</strong> Start on any tier; move to GPU Slow for phases C–E and forge.</li>
-  </ul>
+  <h2>CPU tiers</h2>
+  <p>
+    CPU tiers are the primary path and ship in the Windows installer. They need no NVIDIA hardware or CUDA drivers.
+    Every CPU tier includes watermark phases A–B and the deliverable guard. CPU Normal adds SIP fusion and lite scanner
+    consensus. CPU Slow adds the full optimizer and full consensus, and it will use GPU watermark sub-stages if it
+    detects CUDA on the machine.
+  </p>
+
+  <h2>GPU tiers</h2>
+  <p>
+    GPU tiers are designed for <a href="/gpu-colab/">Google Colab</a> or a similar Linux CUDA host. They add
+    watermark phases C–E and latent refinement, a GPU SIP path and, on GPU Slow, <code>forge_latent</code>. On a
+    machine without CUDA, a GPU tier falls back to the matching CPU tier.
+  </p>
 
   <h2>Aliases</h2>
   <p>
-    CLI aliases such as <code>best</code>, <code>strong</code>, and legacy <code>apex</code> map to tier
-    modes documented in the project—CPU Slow and GPU Slow are the maximum stacks on each compute path.
+    The CLI accepts aliases such as <code>best</code> and <code>strong</code>, plus the legacy <code>apex</code>. They
+    map to the tier modes above. CPU Slow and GPU Slow are the maximum stacks for their compute paths.
   </p>
 </PageLayout>

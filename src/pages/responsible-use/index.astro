@@ -1,0 +1,45 @@
+---
+import PageLayout from "@/layouts/PageLayout.astro";
+---
+
+<PageLayout
+  path="/responsible-use/"
+  kicker="Policy"
+  lede="GhostFrame is built for research into how robust AI-image detection and watermarking really are. These tools can also be misused. This page sets out what we consider acceptable and what we don't."
+  schema="basic"
+  related={[
+    { href: "/privacy/", label: "Privacy", desc: "How data is handled." },
+    { href: "/watermarks/", label: "Invisible watermarks", desc: "What provenance marks are." },
+  ]}
+>
+  <h2>Intended uses</h2>
+  <ul>
+    <li>Evaluating the robustness of AI-image detectors and watermarking schemes.</li>
+    <li>Academic, security and red-team research on media you own or are authorized to test.</li>
+    <li>Testing your own detection or provenance systems before deployment.</li>
+    <li>Processing images you created, where you meet the disclosure rules that apply to you.</li>
+  </ul>
+
+  <h2>Uses that are not permitted</h2>
+  <ul>
+    <li>Passing off AI-generated images as authentic photographs to deceive people.</li>
+    <li>Fraud, impersonation, harassment, non-consensual imagery or election disinformation.</li>
+    <li>Removing provenance marks from content you don't own or aren't authorized to modify.</li>
+    <li>Getting around the rules of a platform, marketplace, publication or contest.</li>
+  </ul>
+
+  <h2>Why provenance matters</h2>
+  <p>
+    Invisible watermarks and provenance metadata such as SynthID and C2PA help people judge where an image came from.
+    Laws in several places, including transparency obligations under the EU AI Act, increasingly require AI-generated
+    content to be identifiable. When you publish AI-generated images, label them clearly, whether or not a watermark is
+    still present.
+  </p>
+
+  <h2>Your responsibility</h2>
+  <p>
+    You are responsible for how you use GhostFrame and for following copyright, platform terms, disclosure
+    requirements and local law. GhostFrame is provided as-is, with no guarantee of results against any third-party
+    detector or checker.
+  </p>
+</PageLayout>

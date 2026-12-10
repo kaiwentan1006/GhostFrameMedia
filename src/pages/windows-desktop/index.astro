@@ -1,55 +1,54 @@
 ---
 import PageLayout from "@/layouts/PageLayout.astro";
+import { installerFileName } from "@/config/release";
 ---
 
 <PageLayout
-  title="GhostFrame Windows desktop app"
-  description="Download GhostFrame-Setup.exe: self-contained Windows 10+ installer, six CPU tiers, universal watermark removal, optional Colab for GPU, and automatic update checks."
-  canonicalPath="/windows-desktop/"
-  breadcrumbs={[{ label: "Windows desktop" }]}
-  faqItems={[
-    {
-      q: "Do I need Python installed?",
-      a: "No. The installer bundles the frozen desktop app and ONNX runtime. CPU tiers work out of the box on 64-bit Windows 10+.",
-    },
-    {
-      q: "How do updates work?",
-      a: "On launch, the app reads ghostframe.media/releases/manifest.json. If a newer version is published, you can download and run the installer automatically.",
-    },
-  ]}
+  path="/windows-desktop/"
+  kicker="Product"
+  lede="GhostFrame for Windows is a single installer, not a source archive or a Python virtualenv. It runs the same tier modes as the CLI behind a desktop interface with previews and metrics."
+  breadcrumbs={[{ label: "Windows app" }]}
+  schema="software"
   related={[
-    { href: "/tiers/", label: "Tiers", desc: "Pick CPU Fast through CPU Slow locally." },
-    { href: "/gpu-colab/", label: "Colab GPU", desc: "When you need GPU Slow." },
+    { href: "/download/", label: "Download", desc: "Installer, checksum and requirements." },
+    { href: "/tiers/", label: "Tiers", desc: "CPU Fast through CPU Slow run locally." },
+    { href: "/gpu-colab/", label: "GPU on Colab", desc: "When you need the GPU tiers." },
   ]}
-  showDownloadCta={true}
 >
-  <p>
-    The Windows product is a single <strong>GhostFrame-Setup.exe</strong> installer—not a zip of source code
-    and not a manual Python virtualenv. It installs under your user profile and launches the CustomTkinter
-    desktop UI with the same tier modes as the CLI.
-  </p>
-
-  <h2>Included locally</h2>
+  <h2>What's included</h2>
   <ul>
-    <li>CPU Fast, Normal, and Slow pipelines with configs and ONNX runtime.</li>
-    <li>Universal <code>invisible_watermark_removal</code> CPU phases on every tier.</li>
-    <li>Preview, metrics, and export without opening a terminal.</li>
+    <li>CPU Fast, Normal and Slow pipelines, with configurations and the ONNX runtime.</li>
+    <li>The invisible watermark stage (CPU phases A–B) on every tier.</li>
+    <li>Preview, metrics and export, all without opening a terminal.</li>
+    <li>The same mode names as the CLI, so configurations carry over unchanged.</li>
   </ul>
 
-  <h2>GPU on this PC</h2>
+  <h2>Installation</h2>
   <p>
-    GPU tiers in the UI target Colab workflows. If NVIDIA CUDA is present, some watermark substages may run
-    locally; maximum forge still belongs on <a href="/gpu-colab/">Colab GPU Slow</a>.
+    Download <code>{installerFileName}</code> from the <a href="/download/">download page</a> and run it. It installs
+    to your user profile and bundles everything the CPU tiers need, so you don't have to install Python separately.
   </p>
 
-  <h2>Auto-update</h2>
+  <h2>Using a GPU on this PC</h2>
   <p>
-    When you publish a new build to ghostframe.media, update <code>public/releases/manifest.json</code> and
-    the installer file. Users on older versions receive an in-app prompt to download the new setup
-    executable—no reinstall instructions or zip unpacking.
+    The GPU tiers in the app are aimed at Colab workflows. If an NVIDIA GPU with CUDA is present, some watermark
+    sub-stages can run locally. Full forge belongs on <a href="/gpu-colab/">Colab with GPU Slow</a>.
   </p>
 
+  <h2>Automatic updates</h2>
   <p>
-    <a href="/#download" class="not-prose btn-primary mt-6 inline-flex">Download installer</a>
+    Every time it launches, the app checks the public release manifest on this site. When a newer version is
+    available, it offers to download and run the new installer. You don't need to unpack a zip or reinstall by hand.
   </p>
+
+  <h2>Questions</h2>
+  <h3>Do I need Python installed?</h3>
+  <p>No. The installer bundles the app and the ONNX runtime. CPU tiers work out of the box on 64-bit Windows 10 and 11.</p>
+  <h3>Does it work offline?</h3>
+  <p>
+    CPU processing runs locally. The app goes online for the update check at launch, to download model weights the
+    first time they're needed, and for anything you opt in to, such as an online detector API or GPU tiers on Colab.
+  </p>
+
+  <p><a href="/download/" class="btn-primary btn-lg not-prose mt-4 no-underline">Download for Windows</a></p>
 </PageLayout>

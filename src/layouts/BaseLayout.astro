@@ -1,173 +1,198 @@
 ---
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-500.css";
+import "@fontsource/ibm-plex-sans/latin-600.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
 import "@/styles/global.css";
 import type { FaqItem } from "@/data/faqs";
+import type { PageMeta } from "@/data/pages.mjs";
+import {
+  bundledReleaseDate,
+  bundledReleaseVersion,
+  installerDownloadHref,
+  installerSizeLabel,
+} from "@/config/release";
 
-interface BreadcrumbInput {
+interface Crumb {
   label: string;
   href?: string;
 }
 
 interface Props {
-  title: string;
-  description: string;
-  canonicalPath?: string;
-  ogImage?: string;
+  page: PageMeta;
+  /** home: WebPage + SoftwareApplication · article: WebPage + TechArticle · software: WebPage + SoftwareApplication · basic: WebPage only */
+  schema?: "home" | "article" | "software" | "basic";
   faqItems?: FaqItem[];
-  breadcrumbs?: BreadcrumbInput[];
-  includeSoftwareSchema?: boolean;
+  breadcrumbs?: Crumb[];
+  noindex?: boolean;
 }
 
-const {
-  title,
-  description,
-  canonicalPath = "/",
-  ogImage = "/og.svg",
-  faqItems,
-  breadcrumbs = [],
-  includeSoftwareSchema = true,
-} = Astro.props;
+const { page, schema = "basic", faqItems, breadcrumbs = [], noindex = false } = Astro.props;
 
 const site = Astro.site?.href?.replace(/\/$/, "") ?? "";
-const canonical = site ? new URL(canonicalPath, site).href : canonicalPath;
-const ogUrl = site ? new URL(ogImage, site).href : ogImage;
-const fullTitle = title.includes("GhostFrame") ? title : `${title} | GhostFrame`;
+const abs = (p: string) => (site ? new URL(p, site).href : p);
 
-const webPageJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  name: fullTitle,
-  description,
-  ...(site ? { url: canonical } : {}),
-  isPartOf: site ? { "@type": "WebSite", url: site, name: "GhostFrame" } : undefined,
-};
+const canonical = abs(page.path);
+const fullTitle = page.title.includes("GhostFrame") ? page.title : `${page.title} | GhostFrame`;
+const ogImage = abs(`/og/${page.og}.png`);
+const modifiedIso = `${page.updated}T00:00:00Z`;
 
-const websiteJsonLd = site
-  ? {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      name: "GhostFrame",
-      url: site,
-      description:
-        "AI synthetic image detector bypass research, invisible watermark removal, and Windows desktop app.",
-      publisher: { "@type": "Organization", name: "GhostFrame" },
-    }
-  : null;
+const orgId = `${site}/#organization`;
+const websiteId = `${site}/#website`;
+const webpageId = `${canonical}#webpage`;
+const appId = `${site}/#software`;
 
-const softwareJsonLd = includeSoftwareSchema
-  ? {
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      name: "GhostFrame",
-      applicationCategory: "MultimediaApplication",
-      operatingSystem: "Windows",
-      description,
-      url: site || undefined,
-      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    }
-  : null;
+const graph: Record<string, unknown>[] = [
+  {
+    "@type": "Organization",
+    "@id": orgId,
+    name: "GhostFrame",
+    url: abs("/"),
+    logo: { "@type": "ImageObject", url: abs("/icon-512.png"), width: 512, height: 512 },
+  },
+  {
+    "@type": "WebSite",
+    "@id": websiteId,
+    url: abs("/"),
+    name: "GhostFrame",
+    description: "Windows toolkit for AI image detector and invisible watermark research.",
+    publisher: { "@id": orgId },
+    inLanguage: "en",
+  },
+  {
+    "@type": "WebPage",
+    "@id": webpageId,
+    url: canonical,
+    name: fullTitle,
+    description: page.description,
+    isPartOf: { "@id": websiteId },
+    inLanguage: "en",
+    dateModified: modifiedIso,
+    primaryImageOfPage: { "@type": "ImageObject", url: ogImage, width: 1200, height: 630 },
+    ...(breadcrumbs.length ? { breadcrumb: { "@id": `${canonical}#breadcrumb` } } : {}),
+    ...(schema === "home" || schema === "software" ? { about: { "@id": appId } } : {}),
+  },
+];
 
-const orgJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "GhostFrame",
-  ...(site ? { url: site } : {}),
-};
+if (schema === "home" || schema === "software") {
+  const size = installerSizeLabel();
+  graph.push({
+    "@type": "SoftwareApplication",
+    "@id": appId,
+    name: "GhostFrame",
+    applicationCategory: "MultimediaApplication",
+    applicationSubCategory: "Image processing",
+    operatingSystem: "Windows 10, Windows 11 (64-bit)",
+    softwareVersion: bundledReleaseVersion,
+    ...(bundledReleaseDate ? { datePublished: bundledReleaseDate } : {}),
+    downloadUrl: installerDownloadHref(),
+    ...(size ? { fileSize: size } : {}),
+    url: abs("/download/"),
+    image: abs("/og/home.png"),
+    description: page.description,
+    publisher: { "@id": orgId },
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  });
+}
 
-const faqForSchema = faqItems?.length ? faqItems : null;
-const faqJsonLd = faqForSchema
-  ? {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: faqForSchema.map((item) => ({
-        "@type": "Question",
-        name: item.q,
-        acceptedAnswer: { "@type": "Answer", text: item.a },
+if (schema === "article") {
+  graph.push({
+    "@type": "TechArticle",
+    "@id": `${canonical}#article`,
+    headline: page.h1,
+    description: page.description,
+    url: canonical,
+    image: ogImage,
+    dateModified: modifiedIso,
+    inLanguage: "en",
+    mainEntityOfPage: { "@id": webpageId },
+    author: { "@id": orgId },
+    publisher: { "@id": orgId },
+  });
+}
+
+if (breadcrumbs.length) {
+  graph.push({
+    "@type": "BreadcrumbList",
+    "@id": `${canonical}#breadcrumb`,
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: abs("/") },
+      ...breadcrumbs.map((c, i) => ({
+        "@type": "ListItem",
+        position: i + 2,
+        name: c.label,
+        item: c.href ? abs(c.href) : canonical,
       })),
-    }
-  : null;
+    ],
+  });
+}
 
-const breadcrumbJsonLd =
-  site && breadcrumbs.length
-    ? {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: site,
-          },
-          ...breadcrumbs.map((c, i) => ({
-            "@type": "ListItem",
-            position: i + 2,
-            name: c.label,
-            ...(c.href ? { item: new URL(c.href, site).href } : { item: canonical }),
-          })),
-        ],
-      }
-    : null;
+if (faqItems?.length) {
+  graph.push({
+    "@type": "FAQPage",
+    "@id": `${canonical}#faq`,
+    isPartOf: { "@id": webpageId },
+    mainEntity: faqItems.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  });
+}
+
+const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": graph });
+const ogType = schema === "article" ? "article" : "website";
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
-    <meta name="description" content={description} />
-    {site && <link rel="canonical" href={canonical} />}
-    <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="theme-color" content="#0a0c10" />
-    <meta name="generator" content={Astro.generator} />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap"
-      rel="stylesheet"
+    <meta name="description" content={page.description} />
+    <link rel="canonical" href={canonical} />
+    <meta
+      name="robots"
+      content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1"}
     />
+    <meta name="theme-color" content="#0b0c0e" />
+    <meta name="color-scheme" content="dark" />
 
-    <meta property="og:type" content="website" />
-    {site && <meta property="og:url" content={canonical} />}
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogUrl} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content="GhostFrame" />
     <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={page.description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`GhostFrame — ${page.ogTitle}`} />
+    {ogType === "article" && <meta property="article:modified_time" content={modifiedIso} />}
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogUrl} />
+    <meta name="twitter:description" content={page.description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={`GhostFrame — ${page.ogTitle}`} />
 
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-
-    <script type="application/ld+json" set:html={JSON.stringify(webPageJsonLd)} />
-    {websiteJsonLd && <script type="application/ld+json" set:html={JSON.stringify(websiteJsonLd)} />}
-    {softwareJsonLd && <script type="application/ld+json" set:html={JSON.stringify(softwareJsonLd)} />}
-    <script type="application/ld+json" set:html={JSON.stringify(orgJsonLd)} />
-    {faqJsonLd && <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />}
-    {breadcrumbJsonLd && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />}
+    <script type="application/ld+json" set:html={jsonLd} />
   </head>
-  <body>
-    <a href="#main" class="skip-link">Skip to content</a>
+  <body class="min-h-screen">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-ghost-500 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-ink-950"
+      >Skip to content</a
+    >
     <slot />
   </body>
 </html>
-
-<style is:global>
-  .skip-link {
-    position: absolute;
-    left: -9999px;
-    z-index: 100;
-    padding: 0.75rem 1rem;
-    background: #3db896;
-    color: #0a0c10;
-    font-weight: 600;
-  }
-  .skip-link:focus {
-    left: 1rem;
-    top: 1rem;
-  }
-</style>

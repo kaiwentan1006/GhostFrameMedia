@@ -1,31 +1,201 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Header from "@/components/Header.astro";
-import Hero from "@/components/Hero.astro";
-import Features from "@/components/Features.astro";
-import Tiers from "@/components/Tiers.astro";
-import Watermarks from "@/components/Watermarks.astro";
-import FAQ from "@/components/FAQ.astro";
-import GetStarted from "@/components/GetStarted.astro";
 import Footer from "@/components/Footer.astro";
-import SeoHubLinks from "@/components/SeoHubLinks.astro";
+import Hero from "@/components/Hero.astro";
+import TierTable from "@/components/TierTable.astro";
+import PhaseList from "@/components/PhaseList.astro";
+import FaqList from "@/components/FaqList.astro";
+import CtaBand from "@/components/CtaBand.astro";
+import { getPage } from "@/data/pages.mjs";
+import { features } from "@/data/features";
 import { coreFaqs } from "@/data/faqs";
 
-const title = "GhostFrame — AI Image Detector Bypass & Watermark Research Toolkit";
-const description =
-  "GhostFrame: CPU-first AI synthetic image detector bypass with SIP, six tiers, OpenAI and SynthID invisible watermark removal, DeepAI-style export tuning, Windows desktop and Colab GPU.";
+const page = getPage("/");
+
+const steps = [
+  {
+    n: "01",
+    title: "Choose a tier",
+    body: "Pick CPU or GPU and Fast, Normal or Slow. Every tier includes all the stages of the tiers below it.",
+  },
+  {
+    n: "02",
+    title: "Run the watermark stage",
+    body: "Invisible-watermark phases run first on every tier, from CPU frequency strikes to GPU latent passes.",
+  },
+  {
+    n: "03",
+    title: "Score against detectors",
+    body: "Local ONNX ensembles and proxy objectives steer processing, while SIP keeps faces and structure stable.",
+  },
+  {
+    n: "04",
+    title: "Export with a quality floor",
+    body: "The deliverable guard checks SSIM before export. Logs record exactly which stages ran.",
+  },
+];
+
+const guides = [
+  { href: "/how-it-works/", title: "How GhostFrame works", desc: "The full pipeline, stage by stage." },
+  { href: "/watermarks/", title: "Invisible AI watermarks", desc: "SynthID, OpenAI and DCT marks, and phases A–E." },
+  { href: "/ai-detector-bypass/", title: "Detector research", desc: "ONNX ensembles, proxies and scanner consensus." },
+  { href: "/gpu-colab/", title: "GPU tiers on Colab", desc: "Set up forge, MarkNull and GPU Slow." },
+  { href: "/windows-desktop/", title: "The Windows app", desc: "Installation, local tiers and updates." },
+  { href: "/glossary/", title: "Glossary", desc: "SIP, forge, consensus and other terms." },
+];
 ---
 
-<BaseLayout title={title} description={description} canonicalPath="/" faqItems={coreFaqs}>
+<BaseLayout {page} schema="home">
   <Header />
   <main id="main">
     <Hero />
-    <Features />
-    <SeoHubLinks />
-    <Tiers />
-    <Watermarks />
-    <FAQ />
-    <GetStarted />
+
+    <!-- How it works -->
+    <section class="section border-b border-ink-700" aria-labelledby="pipeline-heading">
+      <div class="container-page">
+        <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div class="max-w-2xl">
+            <p class="kicker">How it works</p>
+            <h2 id="pipeline-heading" class="section-title mt-3">One pipeline, four stages, every run logged</h2>
+          </div>
+          <a href="/how-it-works/" class="btn-ghost -ml-3 self-start md:ml-0 md:self-auto">
+            Read the full walkthrough <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <ol class="mt-14 grid gap-px overflow-hidden rounded-lg border border-ink-700 bg-ink-700 sm:grid-cols-2 lg:grid-cols-4">
+          {
+            steps.map((s) => (
+              <li class="bg-ink-950 p-6 lg:p-7">
+                <span class="font-mono text-xs text-ghost-400">{s.n}</span>
+                <h3 class="mt-5 text-[17px] font-medium">{s.title}</h3>
+                <p class="mt-2.5 text-sm leading-relaxed text-fg-muted">{s.body}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <!-- Capabilities -->
+    <section class="section border-b border-ink-700" aria-labelledby="features-heading">
+      <div class="container-page grid gap-12 lg:grid-cols-[22rem_1fr] lg:gap-20">
+        <div class="lg:sticky lg:top-28 lg:self-start">
+          <p class="kicker">Capabilities</p>
+          <h2 id="features-heading" class="section-title mt-3">Measured, not guessed</h2>
+          <p class="mt-5 text-fg-muted">
+            GhostFrame replaces one-off filters with a repeatable research workflow. Every change is scored, every
+            export is quality-checked, and every stage leaves a trace in the log.
+          </p>
+          <a href="/features/" class="btn-secondary mt-8">All features</a>
+        </div>
+        <ul class="grid gap-x-10 sm:grid-cols-2">
+          {
+            features.map((f) => (
+              <li class="border-t border-ink-700 py-7">
+                <h3 class="text-[17px] font-medium">{f.title}</h3>
+                <p class="mt-2.5 text-sm leading-relaxed text-fg-muted">{f.body}</p>
+                <a href={f.href} class="mt-4 inline-flex items-center gap-1.5 text-sm text-fg hover:text-ghost-300">
+                  {f.label} <span aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- Tiers -->
+    <section class="section border-b border-ink-700" aria-labelledby="tiers-heading">
+      <div class="container-page">
+        <div class="max-w-2xl">
+          <p class="kicker">Tiers</p>
+          <h2 id="tiers-heading" class="section-title mt-3">Six tiers, from a quick pass to full forge</h2>
+          <p class="mt-5 text-fg-muted">
+            Tiers are cumulative. Start on CPU with any Windows PC, then move to GPU tiers on Google Colab when a job
+            needs latent refinement or forge.
+          </p>
+        </div>
+        <div class="mt-12">
+          <TierTable />
+        </div>
+        <p class="mt-6 text-sm text-fg-subtle">
+          GPU tiers fall back to the matching CPU tier when CUDA isn't available.
+          <a href="/tiers/" class="link ml-1">How to choose a tier</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Watermarks -->
+    <section class="section border-b border-ink-700" aria-labelledby="wm-heading">
+      <div class="container-page grid gap-14 lg:grid-cols-2 lg:gap-20">
+        <div>
+          <p class="kicker">Invisible watermarks</p>
+          <h2 id="wm-heading" class="section-title mt-3">Watermarks live in pixels, not metadata</h2>
+          <p class="mt-5 text-fg-muted">
+            Marks from OpenAI, Google SynthID and DCT-band schemes are embedded in pixel values and frequency
+            structure, so stripping EXIF leaves them intact. GhostFrame's watermark stage runs on all six tiers and
+            reports each phase separately.
+          </p>
+          <div class="mt-8 rounded-md border border-ink-700 bg-ink-900 px-4 py-3 font-mono text-[12.5px]">
+            <span class="text-fg-subtle">log ›</span>
+            <span class="text-fg"> all_wm phase A </span><span class="text-ghost-400">[OK]</span>
+          </div>
+          <a href="/watermarks/" class="btn-ghost -ml-3 mt-6">
+            How invisible watermarks work <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="panel p-6 sm:p-8">
+          <div class="mb-7 flex items-center justify-between">
+            <p class="font-mono text-xs uppercase tracking-[0.08em] text-fg-subtle">Watermark phases</p>
+            <p class="flex gap-2"><span class="badge-cpu">CPU</span><span class="badge-gpu">GPU</span></p>
+          </div>
+          <PhaseList />
+        </div>
+      </div>
+    </section>
+
+    <!-- Guides (internal linking hub) -->
+    <section class="section border-b border-ink-700" aria-labelledby="guides-heading">
+      <div class="container-page">
+        <p class="kicker">Documentation</p>
+        <h2 id="guides-heading" class="section-title mt-3">Guides</h2>
+        <ul class="mt-12 grid gap-px overflow-hidden rounded-lg border border-ink-700 bg-ink-700 sm:grid-cols-2 lg:grid-cols-3">
+          {
+            guides.map((g) => (
+              <li class="bg-ink-950">
+                <a href={g.href} class="group flex h-full flex-col p-6 transition-colors hover:bg-ink-900">
+                  <h3 class="flex items-center justify-between text-[17px] font-medium">
+                    {g.title}
+                    <span class="text-fg-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-ghost-400" aria-hidden="true">
+                      →
+                    </span>
+                  </h3>
+                  <p class="mt-2 text-sm text-fg-subtle">{g.desc}</p>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" aria-labelledby="faq-heading">
+      <div class="container-page grid gap-12 lg:grid-cols-[22rem_1fr] lg:gap-20">
+        <div>
+          <p class="kicker">FAQ</p>
+          <h2 id="faq-heading" class="section-title mt-3">Common questions</h2>
+          <p class="mt-5 text-fg-muted">
+            Hardware, tiers, updates and responsible use are covered in the
+            <a href="/faq/" class="link">full FAQ</a>.
+          </p>
+        </div>
+        <FaqList items={coreFaqs} />
+      </div>
+    </section>
+
+    <CtaBand />
   </main>
   <Footer />
 </BaseLayout>

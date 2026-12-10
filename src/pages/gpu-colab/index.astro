@@ -3,46 +3,54 @@ import PageLayout from "@/layouts/PageLayout.astro";
 ---
 
 <PageLayout
-  title="GhostFrame GPU on Google Colab"
-  description="Run GPU Fast, Normal, and Slow on Colab: CUDA PyTorch, GPU ONNX weights, forge_latent, MarkNull, SynthID latent presets, and maximum watermark phases."
-  canonicalPath="/gpu-colab/"
+  path="/gpu-colab/"
+  lede="GPU Fast, Normal and Slow are designed for Google Colab or a similar Linux CUDA host, not for a CPU-only Windows workstation. Colab provides NVIDIA GPUs, CUDA-enabled PyTorch and enough memory for latent forge and MarkNull."
   breadcrumbs={[{ label: "GPU on Colab" }]}
   related={[
-    { href: "/tiers/#gpu-slow", label: "GPU Slow tier", desc: "Maximum forge stack." },
-    { href: "/watermarks/", label: "Watermark phases C–E", desc: "GPU-only sub-stages." },
+    { href: "/tiers/#gpu-slow", label: "GPU Slow", desc: "The full forge stack." },
+    { href: "/watermarks/", label: "Watermark phases C–E", desc: "The GPU-only phases." },
+    { href: "/windows-desktop/", label: "Windows app", desc: "Iterate locally first." },
   ]}
 >
-  <p>
-    GPU tiers are designed for <strong>Google Colab</strong> (or similar Linux CUDA VMs)—not for the
-    CPU-only Windows dev machine. Colab provides NVIDIA GPUs, PyTorch with CUDA, and enough RAM for latent
-    forge and MarkNull.
-  </p>
-
   <h2>Why Colab</h2>
   <ul>
-    <li>Install GPU requirements without shipping multi-gigabyte CUDA stacks in the Windows installer.</li>
-    <li>Download large diffusers / forge weights only on the notebook host.</li>
-    <li>Run <strong>GPU Slow</strong> same-scene forge aligned with OpenAI and DeepAI tuning docs.</li>
+    <li>The GPU stack stays out of the Windows installer, so it doesn't ship multi-gigabyte CUDA dependencies.</li>
+    <li>Large diffusers and forge weights are downloaded only on the notebook host.</li>
+    <li>It's the intended environment for <strong>GPU Slow</strong> same-scene forge.</li>
   </ul>
 
-  <h2>Typical workflow</h2>
+  <h2>What the GPU tiers add</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Tier</th><th>Adds</th></tr></thead>
+      <tbody>
+        <tr><td>GPU Fast</td><td>Watermark phases C–E, <code>gpu_latent_refine</code>, external fingerprint break</td></tr>
+        <tr><td>GPU Normal</td><td>SIP on GPU, lite scanner consensus, balanced forge path</td></tr>
+        <tr><td>GPU Slow</td><td><code>forge_latent</code>, strong latent preset, optimize and polish</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Setup, step by step</h2>
   <ol>
-    <li>Open the project Colab notebook (see repository <code>docs/COLAB.md</code>).</li>
-    <li>Enable GPU runtime; install <code>requirements-gpu.txt</code> and GPU ONNX models.</li>
-    <li>Upload or mount test images; select <code>gpu_slow</code> or <code>forge</code> modes.</li>
-    <li>Confirm watermark logs show phases A–E where applicable.</li>
-    <li>Download exports and validate on your target scanners.</li>
+    <li>Open the project's Colab notebook (see <code>docs/COLAB.md</code> in the repository).</li>
+    <li>Switch the runtime to <strong>GPU</strong> (Runtime → Change runtime type).</li>
+    <li>Install <code>requirements-gpu.txt</code> and download the GPU ONNX models on the notebook host.</li>
+    <li>Upload or mount your test images.</li>
+    <li>Select <code>gpu_fast</code>, <code>gpu_normal</code>, <code>gpu_slow</code> or a <code>forge</code> mode and run.</li>
+    <li>Check that the log shows watermark phases A–E where applicable.</li>
+    <li>Download the exports and validate them on your target scanners.</li>
   </ol>
 
   <h2>Fallback behavior</h2>
   <p>
-    On Windows, choosing a GPU tier without CUDA automatically falls back to the matching CPU tier so jobs
-    still complete—useful for config testing, not for maximum GPU power.
+    If you pick a GPU tier on a machine without CUDA, GhostFrame falls back to the matching CPU tier, so the job still
+    completes. That's useful for testing a configuration, but GPU-only stages won't run.
   </p>
 
-  <h2>Desktop + Colab together</h2>
+  <h2>Desktop and Colab together</h2>
   <p>
-    Most teams iterate on <a href="/windows-desktop/">Windows CPU tiers</a>, then move hardened configs to
-    Colab for GPU Slow. One product, two execution environments.
+    A typical workflow is to iterate on the <a href="/windows-desktop/">Windows app</a> using CPU tiers, then move a
+    finished configuration to Colab for GPU Slow. The mode names are the same, so configurations transfer directly.
   </p>
 </PageLayout>

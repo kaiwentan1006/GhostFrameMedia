@@ -1,58 +1,74 @@
 ---
 import PageLayout from "@/layouts/PageLayout.astro";
-import { watermarkPhases } from "@/data/watermark-phases";
+import PhaseList from "@/components/PhaseList.astro";
 ---
 
 <PageLayout
-  title="Remove invisible AI watermarks (OpenAI, SynthID, DCT)"
-  description="GhostFrame invisible_watermark_removal on all six tiers: DAWN, latent frequency strike, reverse-SynthID, MarkNull, SD-Turbo synthid preset, and CtrlRegen on Colab."
-  canonicalPath="/watermarks/"
-  breadcrumbs={[{ label: "Watermark removal" }]}
+  path="/watermarks/"
+  lede="Image generators such as ChatGPT, DALL·E and Gemini can embed watermarks that are invisible to the eye and survive metadata stripping. This guide explains where those marks live and how GhostFrame's watermark stage tests them."
+  breadcrumbs={[{ label: "Invisible watermarks" }]}
   related={[
-    { href: "/gpu-colab/", label: "GPU on Colab", desc: "Phases C–E require GPU host." },
-    { href: "/tiers/", label: "Tiers", desc: "Watermark stage is universal." },
+    { href: "/gpu-colab/", label: "GPU tiers on Colab", desc: "Phases C–E need a CUDA host." },
+    { href: "/tiers/", label: "Tiers", desc: "The watermark stage runs on all six." },
+    { href: "/responsible-use/", label: "Responsible use", desc: "Why provenance marks matter." },
   ]}
 >
+  <h2>What an invisible watermark is</h2>
   <p>
-    ChatGPT, DALL·E, Gemini, and other generators embed marks in <strong>pixels and spectra</strong>, not
-    only in EXIF. GhostFrame’s unified stage targets vendor and model-specific fingerprints while logging
-    each sub-phase so you can audit what executed.
+    An invisible watermark is a signal written into the image itself: small, structured changes to pixel values or to
+    the image's frequency content. Unlike a visible logo, it's designed to be imperceptible. Unlike EXIF or C2PA
+    metadata, it travels with the pixels when a file is re-saved, screenshotted or re-encoded.
   </p>
 
+  <h2>Common schemes</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Scheme</th><th>Where the signal lives</th><th>Removed by EXIF stripping?</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Google SynthID</td><td>Pixel / latent structure, designed to survive common edits</td><td>No</td></tr>
+        <tr><td>OpenAI image provenance</td><td>C2PA metadata; pixel-level signals vary by model</td><td>Metadata part only</td></tr>
+        <tr><td>DCT-band watermarks</td><td>Mid-frequency coefficients of 8×8 blocks</td><td>No</td></tr>
+        <tr><td>EXIF / PNG text chunks</td><td>File metadata</td><td>Yes</td></tr>
+      </tbody>
+    </table>
+  </div>
+
   <h2>Phases A–E</h2>
-  <ol class="not-prose space-y-3" role="list">
-    {
-      watermarkPhases.map((p) => (
-        <li class="flex gap-4 rounded-xl border border-ink-700 bg-ink-900/60 p-4">
-          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-ghost-600/20 font-mono text-sm font-bold text-ghost-400">
-            {p.id}
-          </span>
-          <div>
-            <p class="text-xs font-semibold uppercase text-accent-400">{p.label}</p>
-            <p class="mt-1 text-sm text-slate-300">{p.text}</p>
-          </div>
-        </li>
-      ))
-    }
-  </ol>
+  <p>
+    GhostFrame's <code>invisible_watermark_removal</code> stage is made up of five phases. A and B run on any Windows
+    PC. C to E need an NVIDIA GPU, typically on Google Colab.
+  </p>
+  <div class="not-prose my-8 panel p-6 sm:p-8">
+    <PhaseList />
+  </div>
 
   <h2>CPU-first, GPU when available</h2>
   <p>
-    Phases A–B run on Windows without NVIDIA hardware. Phases C–E activate on Colab or other CUDA hosts—see
-    <a href="/gpu-colab/">GPU on Colab</a>. CPU Slow can still invoke GPU watermark substages when CUDA is
-    detected locally.
+    Phases A–B run on every tier with no NVIDIA hardware. Phases C–E switch on automatically on a CUDA host; see
+    <a href="/gpu-colab/">GPU tiers on Colab</a>. CPU Slow can also invoke the GPU sub-stages if it detects CUDA on the
+    local machine.
   </p>
 
-  <h2>Not the same as metadata scrubbing</h2>
+  <h2>Reading the log</h2>
   <p>
-    Stripping EXIF or PNG chunks does not remove SynthID-style latent signals. GhostFrame combines
-    frequency strikes, optional vendor reverse tools, and latent optimization—not a single generic blur.
+    Each phase writes its own line, for example <code>all_wm phase A [OK]</code> through phase E. A phase that was
+    skipped, for instance because no GPU was present, is visible in the log too. That way you know exactly what ran
+    on your hardware and don't have to infer it from the output.
   </p>
 
-  <h2>Verification</h2>
+  <h2>Verifying results</h2>
   <p>
-    After export, validate on the tools you care about (vendor checkers, third-party detectors, visual
-    inspection). GhostFrame reports phase success in logs; passing external checks depends on source image,
-    tier, and scanner behavior.
+    After exporting, check results with the tools that matter for your research: the vendor's own checker where one
+    exists, third-party detectors, and a close visual inspection. A phase marked <code>[OK]</code> means the phase
+    completed. Whether an external checker still detects a mark depends on the source image, the tier and that
+    checker's current behavior.
   </p>
+
+  <blockquote class="callout-warn">
+    Provenance watermarks help people tell where an image came from. Removing them from content you publish can
+    mislead viewers and may break platform rules or disclosure laws. Work only on media you own or are authorized to
+    test, and label AI-generated content when you share it. See the <a href="/responsible-use/">responsible use policy</a>.
+  </blockquote>
 </PageLayout>

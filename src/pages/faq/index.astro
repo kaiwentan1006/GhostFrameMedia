@@ -5,20 +5,18 @@ import { extendedFaqs } from "@/data/faqs";
 ---
 
 <PageLayout
-  title="GhostFrame FAQ"
-  description="Answers about AI detector bypass, DeepAI tuning, ChatGPT watermark removal, six tiers, Colab GPU, Windows installer, auto-update, and responsible use."
-  canonicalPath="/faq/"
+  path="/faq/"
+  kicker="Support"
+  lede="Answers about tiers, hardware, updates and responsible use. For deeper topics, see the guides linked at the bottom of this page."
   breadcrumbs={[{ label: "FAQ" }]}
   faqItems={extendedFaqs}
-  showDownloadCta={true}
+  schema="basic"
+  toc={false}
+  related={[
+    { href: "/how-it-works/", label: "How it works", desc: "The full pipeline." },
+    { href: "/tiers/", label: "Tiers", desc: "Pick the right mode." },
+    { href: "/glossary/", label: "Glossary", desc: "Every term defined." },
+  ]}
 >
-  <p>
-    Common questions about capabilities, hardware, and legal use. For deeper topics, see
-    <a href="/how-it-works/">how it works</a>, <a href="/tiers/">tiers</a>, and the
-    <a href="/glossary/">glossary</a>.
-  </p>
-
-  <div class="mt-10">
-    <FaqList items={extendedFaqs} id="faq-full" />
-  </div>
+  <FaqList items={extendedFaqs} />
 </PageLayout>

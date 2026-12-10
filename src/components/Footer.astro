@@ -1,30 +1,56 @@
 ---
 import { footerNav } from "@/data/nav";
+import Logo from "@/components/Logo.astro";
+import { bundledReleaseVersion } from "@/config/release";
 
 const year = new Date().getFullYear();
-const site = Astro.site?.href?.replace(/\/$/, "");
 ---
 
-<footer class="border-t border-white/[0.06] py-12">
-  <div class="container-page flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
-    <div>
-      <p class="font-display text-xl text-white">GhostFrame</p>
-      <p class="mt-2 max-w-sm text-sm text-slate-500">
-        Synthetic-image detector research, invisible watermark removal, and measured export quality for
-        media you are authorized to test.
+<footer class="border-t border-ink-700 bg-ink-950">
+  <div class="container-page grid gap-12 py-16 lg:grid-cols-[1.2fr_2fr]">
+    <div class="max-w-xs">
+      <a href="/" class="inline-flex items-center gap-2.5" aria-label="GhostFrame home">
+        <Logo />
+        <span class="text-[15px] font-semibold tracking-tight text-fg">GhostFrame</span>
+      </a>
+      <p class="mt-4 text-sm leading-relaxed text-fg-subtle">
+        A Windows toolkit for synthetic-image detector and invisible-watermark research, on media you own or are
+        authorized to test.
+      </p>
+      <p class="mt-5 font-mono text-xs text-fg-subtle">
+        Latest release <a href="/download/" class="text-fg-muted hover:text-fg">v{bundledReleaseVersion}</a>
       </p>
     </div>
-    <nav class="grid grid-cols-2 gap-x-8 gap-y-2 text-sm text-slate-400 sm:grid-cols-3" aria-label="Footer">
+
+    <nav class="grid grid-cols-2 gap-8 sm:grid-cols-4" aria-label="Footer">
       {
-        footerNav.map((item) => (
-          <a href={item.href} class="hover:text-white">
-            {item.label}
-          </a>
+        footerNav.map((group) => (
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.08em] text-fg-subtle">{group.title}</p>
+            <ul class="mt-4 space-y-2.5">
+              {group.items.map((item) => (
+                <li>
+                  <a href={item.href} class="text-sm text-fg-muted transition-colors hover:text-fg">
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         ))
       }
     </nav>
   </div>
-  <p class="container-page mt-10 text-xs text-slate-600">
-    © {year} GhostFrame{site ? ` · ${new URL(site).hostname}` : ""}. Use responsibly.
-  </p>
+  <div class="border-t border-ink-800">
+    <div
+      class="container-page flex flex-col gap-2 py-6 text-xs text-fg-subtle sm:flex-row sm:items-center sm:justify-between"
+    >
+      <p>© {year} GhostFrame. All rights reserved.</p>
+      <p>
+        Use is subject to the <a href="/responsible-use/" class="underline underline-offset-2 hover:text-fg-muted"
+          >responsible use policy</a
+        >.
+      </p>
+    </div>
+  </div>
 </footer>

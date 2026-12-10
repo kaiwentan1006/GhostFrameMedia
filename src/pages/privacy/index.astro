@@ -1,0 +1,33 @@
+---
+import PageLayout from "@/layouts/PageLayout.astro";
+---
+
+<PageLayout
+  path="/privacy/"
+  kicker="Policy"
+  lede="A short, plain description of what this website and the GhostFrame desktop app do with data."
+  schema="basic"
+  related={[
+    { href: "/responsible-use/", label: "Responsible use", desc: "What GhostFrame is for." },
+    { href: "/download/", label: "Download", desc: "Installer and checksum." },
+  ]}
+>
+  <h2>This website</h2>
+  <ul>
+    <li>It's a static site. It sets no cookies and uses no analytics or advertising trackers.</li>
+    <li>Fonts are self-hosted, so loading a page makes no requests to third-party font services.</li>
+    <li>Our hosting provider may keep standard server logs (such as IP address, user agent and requested URL) for security and operations.</li>
+  </ul>
+
+  <h2>The desktop app</h2>
+  <ul>
+    <li><strong>Local processing.</strong> CPU tiers process images on your computer. Images are never sent to us.</li>
+    <li><strong>Optional online detectors.</strong> If you configure a third-party detector API (for example by setting a <code>TRUTHSCAN_API_KEY</code>), the images you score with it are uploaded to that provider under its own terms. Without such a key, no images leave your machine.</li>
+    <li><strong>Model downloads.</strong> Detector and model weights may be downloaded on first use from public hosts such as Hugging Face. These are ordinary file downloads and send no images.</li>
+    <li><strong>Update check.</strong> On launch, the app requests the public file <a href="/releases/manifest.json">/releases/manifest.json</a> from this site to see whether a newer version exists. That request is an ordinary web request and contains no images or personal files.</li>
+    <li><strong>GPU tiers on Colab.</strong> These run inside a Google Colab session that you start and control, under Google's terms. We don't operate that environment.</li>
+  </ul>
+
+  <h2>Changes</h2>
+  <p>If this changes, we'll update this page and the "Last updated" date above.</p>
+</PageLayout>

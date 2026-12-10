@@ -1,79 +1,81 @@
 export type TierCard = {
   name: string;
   slug: string;
+  compute: "CPU" | "GPU";
+  speed: "Fast" | "Normal" | "Slow";
   tag: string;
   summary: string;
-  items: string[];
+  adds: string[];
+  runsOn: string;
   bestFor: string;
 };
 
+/** Ordered lowest → highest. Each tier inherits every stage of the tiers before it. */
 export const tiers: TierCard[] = [
   {
     name: "CPU Fast",
     slug: "cpu-fast",
-    tag: "Metadata + watermark CPU",
-    summary: "Fastest local tier with universal watermark CPU phases and deliverable export.",
-    items: [
-      "invisible_watermark_removal (CPU phases)",
-      "Humanize + deliverable guard",
-      "Camera EXIF export",
-    ],
-    bestFor: "Quick watermark passes and metadata-humanized JPEGs on any Windows PC.",
+    compute: "CPU",
+    speed: "Fast",
+    tag: "Watermark + metadata",
+    summary: "The quickest local pass: CPU watermark phases and a guarded, camera-style JPEG export.",
+    adds: ["Invisible watermark stage (CPU phases A–B)", "Humanize + deliverable guard", "Camera EXIF export"],
+    runsOn: "Any 64-bit Windows 10/11 PC",
+    bestFor: "Quick watermark passes and metadata-consistent exports.",
   },
   {
     name: "CPU Normal",
     slug: "cpu-normal",
-    tag: "Balanced ONNX bypass",
-    summary: "Adds SIP fusion and lite scanner consensus for balanced detector research.",
-    items: [
-      "Everything in Fast",
-      "SIP fusion + face/spectral break",
-      "Oracle polish + scanner consensus (lite)",
-    ],
-    bestFor: "Day-to-day bypass experiments without Colab.",
+    compute: "CPU",
+    speed: "Normal",
+    tag: "Balanced detector research",
+    summary: "Adds SIP fusion and a lite scanner consensus for balanced detector experiments.",
+    adds: ["SIP fusion + face / spectral break", "Oracle polish", "Scanner consensus (lite)"],
+    runsOn: "Any 64-bit Windows 10/11 PC",
+    bestFor: "Day-to-day detector research without a GPU.",
   },
   {
     name: "CPU Slow",
     slug: "cpu-slow",
-    tag: "Maximum CPU stack",
-    summary: "Full CPU optimizer stack; uses GPU watermark substages only when CUDA is present.",
-    items: [
-      "GPU watermark phases when CUDA available",
-      "Optimizer + full consensus",
-      "Legacy apex / best alias",
-    ],
-    bestFor: "Maximum local CPU power and DeepAI-style tuning without forge.",
+    compute: "CPU",
+    speed: "Slow",
+    tag: "Full CPU stack",
+    summary: "The complete CPU optimizer stack. Uses GPU watermark sub-stages only if CUDA is present.",
+    adds: ["Optimizer + full scanner consensus", "GPU watermark phases when CUDA is available", "Alias: best / legacy apex"],
+    runsOn: "Windows PC; NVIDIA GPU optional",
+    bestFor: "Maximum local quality and DeepAI-style proxy tuning.",
   },
   {
     name: "GPU Fast",
     slug: "gpu-fast",
+    compute: "GPU",
+    speed: "Fast",
     tag: "Latent + watermark",
-    summary: "Colab-oriented tier with latent refine and full watermark phases C–E.",
-    items: [
-      "Full watermark C–E on Colab",
-      "gpu_latent_refine bypass preset",
-      "External fingerprint break",
-    ],
-    bestFor: "First Colab runs with latent + watermark combined.",
+    summary: "Colab-oriented tier that adds latent refinement and the full GPU watermark phases.",
+    adds: ["Watermark phases C–E", "gpu_latent_refine preset", "External fingerprint break"],
+    runsOn: "Google Colab or a CUDA host",
+    bestFor: "First GPU runs combining latent and watermark stages.",
   },
   {
     name: "GPU Normal",
     slug: "gpu-normal",
+    compute: "GPU",
+    speed: "Normal",
     tag: "SIP on GPU",
-    summary: "GPU Fast plus SIP and balanced forge path for GPU hosts.",
-    items: ["GPU Fast + SIP", "Lite scanner consensus", "Balanced forge path"],
-    bestFor: "GPU SIP experiments before maximum forge.",
+    summary: "GPU Fast plus SIP and a balanced forge path.",
+    adds: ["SIP on GPU", "Scanner consensus (lite)", "Balanced forge path"],
+    runsOn: "Google Colab or a CUDA host",
+    bestFor: "GPU SIP experiments before running full forge.",
   },
   {
     name: "GPU Slow",
     slug: "gpu-slow",
-    tag: "Forge maximum",
-    summary: "forge_latent, strong presets, and OpenAI / DeepAI oriented polish.",
-    items: [
-      "forge_latent + optimize/polish",
-      "Strong latent preset",
-      "Best for OpenAI + DeepAI tuning",
-    ],
-    bestFor: "Maximum watermark removal and same-scene latent forge on Colab.",
+    compute: "GPU",
+    speed: "Slow",
+    tag: "Full forge",
+    summary: "The complete stack: forge_latent, strong latent presets, optimize and polish.",
+    adds: ["forge_latent + optimize / polish", "Strong latent preset", "OpenAI- and DeepAI-oriented tuning"],
+    runsOn: "Google Colab or a CUDA host",
+    bestFor: "The most thorough runs, including same-scene latent forge.",
   },
 ];

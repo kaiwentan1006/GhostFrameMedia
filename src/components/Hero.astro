@@ -1,41 +1,180 @@
 ---
+import { getPage } from "@/data/pages.mjs";
+import { bundledReleaseVersion } from "@/config/release";
 
+const page = getPage("/");
+
+const stages = [
+  { name: "all_wm phase A", note: "frequency strike", state: "ok" },
+  { name: "all_wm phase B", note: "vendor cascade", state: "ok" },
+  { name: "sip_fusion", note: "identity preserved", state: "ok" },
+  { name: "scanner_consensus", note: "ONNX ensemble + proxies", state: "run" },
+  { name: "deliverable_guard", note: "SSIM floor check", state: "wait" },
+  { name: "export", note: "JPEG + EXIF", state: "wait" },
+];
 ---
 
-<section class="relative overflow-hidden border-b border-white/[0.06]">
-  <div
-    class="pointer-events-none absolute -top-32 left-1/2 h-[28rem] w-[56rem] -translate-x-1/2 rounded-full bg-ghost-600/10 blur-3xl"
-    aria-hidden="true"
-  />
-  <div class="container-page section-pad relative">
-    <p class="eyebrow">Research-grade imaging toolkit</p>
-    <h1 class="mt-5 max-w-[18ch] font-display text-[2.75rem] leading-[1.05] sm:text-6xl lg:text-7xl">
-      Bypass AI detectors without guessing
-    </h1>
-    <p class="mt-6 max-w-xl text-lg text-slate-400 sm:text-xl">
-      Six precision modes, invisible watermark removal, and export quality you can measure—on Windows
-      first, GPU when you need it.
-    </p>
-    <div class="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
-      <a href="#download" class="btn-primary px-9 text-base">Download for Windows</a>
-      <a href="/tiers/" class="btn-secondary px-9 text-base">See tiers</a>
+<section class="relative overflow-hidden border-b border-ink-700">
+  <div class="bg-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+  <div class="container-page relative grid items-center gap-14 pb-20 pt-14 sm:pt-20 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-12 lg:pb-28 lg:pt-24">
+    <div>
+      <a
+        href="/download/"
+        class="inline-flex items-center gap-2 rounded-full border border-ink-700 bg-ink-900 py-1 pl-1 pr-3 text-xs text-fg-muted transition-colors hover:border-ink-600 hover:text-fg"
+      >
+        <span class="rounded-full bg-ghost-500/15 px-2 py-0.5 font-mono text-[11px] font-medium text-ghost-300"
+          >v{bundledReleaseVersion}</span
+        >
+        Windows desktop app is available
+        <svg class="h-3 w-3" viewBox="0 0 12 12" fill="none" aria-hidden="true"
+          ><path d="M4.5 2.5 8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg
+        >
+      </a>
+
+      <h1 class="mt-7 max-w-[21ch] text-[clamp(2.25rem,3.5vw,3.1rem)] font-semibold leading-[1.06] tracking-[-0.035em]">{page.h1}</h1>
+      <p class="lede mt-6 max-w-xl">
+        GhostFrame is a desktop toolkit for synthetic-image research. Score images against local detectors, run
+        invisible-watermark stages, and export results that stay within a quality floor you set.
+      </p>
+
+      <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+        <a href="/download/" class="btn-primary btn-lg">
+          <svg class="h-4 w-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M1 2.3 6.6 1.5v5.4H1V2.3Zm6.3-.9L15 .3v6.6H7.3V1.4ZM1 7.6h5.6V13L1 12.2V7.6Zm6.3 0H15v6.6l-7.7-1.1V7.6Z"></path>
+          </svg>
+          Download for Windows
+        </a>
+        <a href="/how-it-works/" class="btn-secondary btn-lg">See how it works</a>
+      </div>
+
+      <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-fg-subtle">
+        {
+          ["Free download", "Runs locally on CPU", "Windows 10 & 11"].map((t) => (
+            <li class="flex items-center gap-2">
+              <svg class="h-4 w-4 text-ghost-400" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="m3.5 8.5 3 3 6-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              {t}
+            </li>
+          ))
+        }
+      </ul>
     </div>
-    <dl class="mt-16 grid gap-4 sm:grid-cols-3">
-      <div class="card">
-        <dt class="eyebrow">Modes</dt>
-        <dd class="mt-2 font-display text-3xl text-white">6</dd>
-        <dd class="mt-1 text-sm text-slate-500">CPU/GPU × Fast / Normal / Slow</dd>
+
+    <!-- Product visual: an illustrative pipeline run (decorative; real content is in the copy). -->
+    <figure class="relative" aria-label="Illustration of a GhostFrame pipeline run">
+      <div class="panel overflow-hidden shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)]">
+        <div class="flex items-center gap-3 border-b border-ink-700 bg-ink-850 px-4 py-3">
+          <span class="flex gap-1.5" aria-hidden="true">
+            <span class="h-2.5 w-2.5 rounded-full bg-ink-600"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-ink-600"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-ink-600"></span>
+          </span>
+          <span class="font-mono text-xs text-fg-subtle">ghostframe · run</span>
+          <span class="badge-cpu ml-auto">cpu_slow</span>
+        </div>
+
+        <div class="grid sm:grid-cols-[11rem_minmax(0,1fr)] lg:grid-cols-1 xl:grid-cols-[11rem_minmax(0,1fr)]">
+          <!-- Abstract "image" with a frequency grid overlay -->
+          <div class="relative hidden border-r border-ink-700 bg-ink-950 p-4 sm:block lg:hidden xl:block" aria-hidden="true">
+            <div class="relative aspect-[3/4] overflow-hidden rounded-md">
+              <div
+                class="absolute inset-0"
+                style="background:
+                  radial-gradient(60% 45% at 50% 38%, #3a4a52 0%, transparent 70%),
+                  radial-gradient(80% 60% at 30% 90%, #2a3a3a 0%, transparent 70%),
+                  linear-gradient(160deg, #1d2529 0%, #12171a 100%);"
+              >
+              </div>
+              <div
+                class="absolute inset-0 opacity-60"
+                style="background-image:
+                  linear-gradient(to right, rgba(61,184,150,.18) 1px, transparent 1px),
+                  linear-gradient(to bottom, rgba(61,184,150,.18) 1px, transparent 1px);
+                  background-size: 12.5% 12.5%;"
+              >
+              </div>
+              <div class="hero-scan absolute inset-x-0 h-10 bg-gradient-to-b from-transparent via-ghost-400/20 to-transparent">
+              </div>
+            </div>
+            <p class="mt-3 font-mono text-[11px] text-fg-subtle">input.png</p>
+            <p class="font-mono text-[11px] text-ink-600">8×8 DCT view</p>
+          </div>
+
+          <ol class="divide-y divide-ink-800 font-mono text-[12.5px]">
+            {
+              stages.map((s) => (
+                <li class="flex items-center gap-3 px-4 py-3">
+                  {s.state === "ok" && (
+                    <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-ghost-500/15 text-ghost-400" aria-hidden="true">
+                      <svg class="h-2.5 w-2.5" viewBox="0 0 10 10" fill="none">
+                        <path d="m2 5.2 2 2 4-4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                  )}
+                  {s.state === "run" && (
+                    <span class="relative flex h-4 w-4 shrink-0 items-center justify-center" aria-hidden="true">
+                      <span class="hero-pulse absolute h-4 w-4 rounded-full bg-amber-400/25" />
+                      <span class="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                    </span>
+                  )}
+                  {s.state === "wait" && (
+                    <span class="flex h-4 w-4 items-center justify-center" aria-hidden="true">
+                      <span class="h-1.5 w-1.5 rounded-full border border-ink-600" />
+                    </span>
+                  )}
+                  <span class:list={["shrink-0", s.state === "wait" ? "text-fg-subtle" : "text-fg"]}>{s.name}</span>
+                  <span class="ml-auto hidden min-w-0 truncate text-fg-subtle sm:inline lg:hidden 2xl:inline">{s.note}</span>
+                  <span
+                    class:list={[
+                      "ml-auto w-14 shrink-0 text-right text-[11px]",
+                      s.state === "ok" && "text-ghost-400",
+                      s.state === "run" && "text-amber-300",
+                      s.state === "wait" && "text-ink-600",
+                    ]}
+                  >
+                    {s.state === "ok" ? "[OK]" : s.state === "run" ? "…" : "queued"}
+                  </span>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
       </div>
-      <div class="card">
-        <dt class="eyebrow">Quality</dt>
-        <dd class="mt-2 font-display text-3xl text-white">SIP</dd>
-        <dd class="mt-1 text-sm text-slate-500">SSIM contract on every export</dd>
-      </div>
-      <div class="card">
-        <dt class="eyebrow">Watermarks</dt>
-        <dd class="mt-2 font-display text-3xl text-white">All</dd>
-        <dd class="mt-1 text-sm text-slate-500">OpenAI · SynthID-class · latent</dd>
-      </div>
-    </dl>
+      <figcaption class="mt-3 text-right font-mono text-[11px] text-fg-subtle">Illustrative pipeline view</figcaption>
+    </figure>
   </div>
 </section>
+
+<style>
+  .hero-scan {
+    animation: scan 4.5s ease-in-out infinite;
+  }
+  .hero-pulse {
+    animation: pulse 1.6s ease-out infinite;
+  }
+  @keyframes scan {
+    0% {
+      top: -2.5rem;
+    }
+    100% {
+      top: 100%;
+    }
+  }
+  @keyframes pulse {
+    0% {
+      transform: scale(0.6);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-scan,
+    .hero-pulse {
+      animation: none;
+    }
+  }
+</style>
