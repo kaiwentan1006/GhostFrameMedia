@@ -10,6 +10,8 @@ import { pages } from "../src/data/pages.mjs";
 import { markGroup, markSvg } from "../src/data/brand.mjs";
 
 const root = process.cwd();
+// Display host on OG cards: matches the canonical origin (SITE_URL), default www.
+const host = new URL(process.env.SITE_URL?.trim() || "https://www.ghostframe.media").host;
 const outOg = join(root, "public", "og");
 mkdirSync(outOg, { recursive: true });
 
@@ -50,7 +52,7 @@ function ogSvg(title, path) {
         `<text x="80" y="${startY + i * size * 1.1}" fill="#e8eaed" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="${size}" font-weight="600" letter-spacing="-1.5">${esc(l)}</text>`,
     )
     .join("\n  ")}
-  <text x="80" y="560" fill="#6f7681" font-family="Consolas, Menlo, monospace" font-size="24">ghostframe.media${esc(path === "/" ? "" : path)}</text>
+  <text x="80" y="560" fill="#6f7681" font-family="Consolas, Menlo, monospace" font-size="24">${esc(host)}${esc(path === "/" ? "" : path)}</text>
   <text x="1120" y="560" text-anchor="end" fill="#5fcca9" font-family="Consolas, Menlo, monospace" font-size="24">Windows 10 / 11</text>
 </svg>`;
 }
