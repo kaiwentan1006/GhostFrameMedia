@@ -1,0 +1,99 @@
+---
+import Scene from "@/components/Scene.astro";
+---
+
+<figure class="relative" data-lens>
+  <div
+    class="gf-lens-frame relative aspect-[4/3] overflow-hidden lg:aspect-[4/5] rounded-lg border border-ink-600 bg-ink-900"
+    style="--x: 50%; --y: 45%; --r: 92px"
+    data-lens-frame
+  >
+    <Scene uid="lens" class="absolute inset-0 h-full w-full" />
+
+    <!-- Hidden layer: only visible inside the lens -->
+    <div class="gf-reveal absolute inset-0" aria-hidden="true">
+      <div class="absolute inset-0 backdrop-brightness-[.45] backdrop-contrast-150 backdrop-grayscale"></div>
+      <svg class="absolute inset-0 h-full w-full" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="wm-glyph" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+            <path d="M11 6.5 15.5 11 11 15.5 6.5 11Z" fill="none" stroke="#93e0c8" stroke-width="0.8"></path>
+            <circle cx="11" cy="11" r="1" fill="#93e0c8"></circle>
+            <circle cx="0" cy="0" r="0.7" fill="#f5b74e"></circle>
+          </pattern>
+          <pattern id="wm-wave" width="6" height="300" patternUnits="userSpaceOnUse">
+            <rect width="1" height="300" fill="#93e0c8" opacity="0.18"></rect>
+          </pattern>
+        </defs>
+        <rect width="400" height="300" fill="url(#wm-wave)"></rect>
+        <rect width="400" height="300" fill="url(#wm-glyph)"></rect>
+      </svg>
+    </div>
+
+    <!-- Lens ring + readout -->
+    <div class="gf-ring pointer-events-none absolute" aria-hidden="true">
+      <span class="absolute inset-0 rounded-full border-2 border-ghost-300/90 shadow-[0_0_0_1px_rgba(0,0,0,0.4),0_0_30px_rgba(93,224,187,0.35)]"></span>
+      <span class="absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded bg-ink-950/85 px-2 py-0.5 font-mono text-[10.5px] text-ghost-300 backdrop-blur">
+        watermark signal · found
+      </span>
+    </div>
+
+    <span class="pointer-events-none absolute left-3 top-3 rounded bg-ink-950/75 px-2 py-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-fg-muted backdrop-blur" aria-hidden="true">
+      Looks clean to you
+    </span>
+  </div>
+  <figcaption class="mt-4 font-mono text-[11px] text-fg-subtle">
+    Illustration · move across the image to look beneath the pixels
+  </figcaption>
+</figure>
+
+<style>
+  .gf-reveal {
+    -webkit-mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), #000 calc(var(--r) - 1.5px), transparent var(--r));
+    mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), #000 calc(var(--r) - 1.5px), transparent var(--r));
+  }
+  .gf-ring {
+    width: calc(var(--r) * 2);
+    height: calc(var(--r) * 2);
+    left: calc(var(--x) - var(--r));
+    top: calc(var(--y) - var(--r));
+  }
+  @media (max-width: 640px) {
+    .gf-lens-frame {
+      --r: 64px !important;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-lens-frame]").forEach((frame) => {
+    let auto = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let hovering = false;
+    let visible = false;
+
+    const place = (x: number, y: number) => {
+      frame.style.setProperty("--x", `${x}px`);
+      frame.style.setProperty("--y", `${y}px`);
+    };
+
+    frame.addEventListener("pointermove", (e) => {
+      hovering = true;
+      const r = frame.getBoundingClientRect();
+      place(e.clientX - r.left, e.clientY - r.top);
+    });
+    frame.addEventListener("pointerleave", () => (hovering = false));
+
+    new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(frame);
+
+    // Idle drift along a slow figure-eight so the effect is discoverable without a mouse.
+    const t0 = performance.now();
+    const tick = (t: number) => {
+      if (visible && !hovering) {
+        const r = frame.getBoundingClientRect();
+        const s = (t - t0) / 2600;
+        place(r.width * (0.5 + 0.3 * Math.sin(s)), r.height * (0.48 + 0.22 * Math.sin(2 * s)));
+      }
+      requestAnimationFrame(tick);
+    };
+    if (auto) requestAnimationFrame(tick);
+  });
+</script>

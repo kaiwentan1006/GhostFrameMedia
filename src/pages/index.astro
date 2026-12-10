@@ -3,36 +3,45 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Hero from "@/components/Hero.astro";
+import Ticker from "@/components/Ticker.astro";
+import WatermarkLens from "@/components/WatermarkLens.astro";
 import TierTable from "@/components/TierTable.astro";
 import PhaseList from "@/components/PhaseList.astro";
 import FaqList from "@/components/FaqList.astro";
 import CtaBand from "@/components/CtaBand.astro";
+import ContactIcon from "@/components/ContactIcon.astro";
 import { getPage } from "@/data/pages.mjs";
 import { features } from "@/data/features";
 import { coreFaqs } from "@/data/faqs";
+import { contact } from "@/data/contact";
 
 const page = getPage("/");
 
+// Each step has a small line illustration (24×24, stroke-based).
 const steps = [
   {
     n: "01",
     title: "Choose a tier",
     body: "Pick CPU or GPU and Fast, Normal or Slow. Every tier includes all the stages of the tiers below it.",
+    icon: `<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>`,
   },
   {
     n: "02",
-    title: "Run the watermark stage",
+    title: "Strip the watermark",
     body: "Invisible-watermark phases run first on every tier, from CPU frequency strikes to GPU latent passes.",
+    icon: `<path d="M3 10c1.5-3 3-3 4.5 0s3 3 4.5 0 3-3 4.5 0 3 3 4.5 0"/><path d="M3 15.5c1.5-3 3-3 4.5 0s3 3 4.5 0 3-3 4.5 0 3 3 4.5 0" opacity=".45"/>`,
   },
   {
     n: "03",
-    title: "Score against detectors",
+    title: "Lower detector scores",
     body: "Local ONNX ensembles and proxy objectives steer processing, while SIP keeps faces and structure stable.",
+    icon: `<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>`,
   },
   {
     n: "04",
-    title: "Export with a quality floor",
-    body: "The deliverable guard checks SSIM before export. Logs record exactly which stages ran.",
+    title: "Deliver the frame",
+    body: "The deliverable guard checks SSIM before export, so the image survives. Logs record exactly what ran.",
+    icon: `<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="m8.5 12.2 2.4 2.4 4.6-4.8"/>`,
   },
 ];
 
@@ -50,6 +59,40 @@ const guides = [
   <Header />
   <main id="main">
     <Hero />
+    <Ticker />
+
+    <!-- The name: Ghost / Frame -->
+    <section class="section relative border-b border-ink-700" aria-labelledby="name-heading">
+      <div class="container-page">
+        <h2 id="name-heading" class="kicker">What's in the name</h2>
+        <div class="mt-10 grid gap-px overflow-hidden rounded-lg border border-ink-700 bg-ink-700 md:grid-cols-2">
+          <div class="relative bg-ink-950 p-8 sm:p-12">
+            <p class="gf-ghost-word select-none text-[clamp(3.5rem,9vw,7rem)] font-semibold leading-none tracking-[-0.05em]" aria-hidden="true">
+              Ghost
+            </p>
+            <p class="mt-5 font-mono text-xs uppercase tracking-[0.1em] text-[#ff8a7a]">/ɡōst/ · what detectors hunt for</p>
+            <p class="mt-6 max-w-sm text-fg-muted">
+              The statistical trace a generator leaves in every pixel: frequency fingerprints, upsampling artifacts and
+              invisible watermarks. You can't see it. Detectors can.
+            </p>
+          </div>
+          <div class="relative bg-ink-950 p-8 sm:p-12">
+            <p class="select-none text-[clamp(3.5rem,9vw,7rem)] font-semibold leading-none tracking-[-0.05em] text-fg" aria-hidden="true">
+              <span class="gf-framed">Frame</span>
+            </p>
+            <p class="mt-5 font-mono text-xs uppercase tracking-[0.1em] text-ghost-300">/frām/ · what you deliver</p>
+            <p class="mt-6 max-w-sm text-fg-muted">
+              The image people actually look at: composition, faces and detail. GhostFrame's quality guard keeps it
+              intact through every stage.
+            </p>
+          </div>
+        </div>
+        <p class="mx-auto mt-12 max-w-2xl text-center text-display-sm text-fg">
+          GhostFrame removes the <span class="text-fg-subtle line-through decoration-[#ff6b5a]/70 decoration-2">ghost</span>
+          and keeps the <span class="text-ghost-300">frame</span>.
+        </p>
+      </div>
+    </section>
 
     <!-- How it works -->
     <section class="section border-b border-ink-700" aria-labelledby="pipeline-heading">
@@ -57,23 +100,55 @@ const guides = [
         <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div class="max-w-2xl">
             <p class="kicker">How it works</p>
-            <h2 id="pipeline-heading" class="section-title mt-3">One pipeline, four stages, every run logged</h2>
+            <h2 id="pipeline-heading" class="section-title mt-3">From flagged to delivered in four stages</h2>
           </div>
           <a href="/how-it-works/" class="btn-ghost -ml-3 self-start md:ml-0 md:self-auto">
             Read the full walkthrough <span aria-hidden="true">→</span>
           </a>
         </div>
-        <ol class="mt-14 grid gap-px overflow-hidden rounded-lg border border-ink-700 bg-ink-700 sm:grid-cols-2 lg:grid-cols-4">
+        <ol class="gf-steps relative mt-14 grid gap-px overflow-hidden rounded-lg border border-ink-700 bg-ink-700 sm:grid-cols-2 lg:grid-cols-4">
           {
             steps.map((s) => (
-              <li class="bg-ink-950 p-6 lg:p-7">
-                <span class="font-mono text-xs text-ghost-400">{s.n}</span>
-                <h3 class="mt-5 text-[17px] font-medium">{s.title}</h3>
+              <li class="group relative bg-ink-950 p-6 transition-colors hover:bg-ink-900 lg:p-7">
+                <div class="flex items-center justify-between">
+                  <span class="flex h-11 w-11 items-center justify-center rounded-md border border-ink-600 bg-ink-900 text-ghost-300 transition-colors group-hover:border-ghost-600/60">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={s.icon} />
+                  </span>
+                  <span class="font-mono text-xs text-fg-subtle">{s.n}</span>
+                </div>
+                <h3 class="mt-6 text-[17px] font-medium">{s.title}</h3>
                 <p class="mt-2.5 text-sm leading-relaxed text-fg-muted">{s.body}</p>
               </li>
             ))
           }
+          <span class="gf-progress pointer-events-none absolute left-0 top-0 hidden h-px bg-gradient-to-r from-transparent via-ghost-300 to-transparent lg:block" aria-hidden="true"></span>
         </ol>
+      </div>
+    </section>
+
+    <!-- Watermarks: the lens -->
+    <section class="section border-b border-ink-700" aria-labelledby="wm-heading">
+      <div class="container-page grid items-center gap-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-20">
+        <WatermarkLens />
+        <div>
+          <p class="kicker">Invisible watermarks</p>
+          <h2 id="wm-heading" class="section-title mt-3">Invisible to you. Obvious to a detector.</h2>
+          <p class="mt-5 text-fg-muted">
+            Marks from OpenAI, Google SynthID and DCT-band schemes are embedded in pixel values and frequency structure,
+            so stripping EXIF leaves them in place. GhostFrame's watermark stage runs on all six tiers and reports each
+            phase separately.
+          </p>
+          <div class="mt-8 panel p-6">
+            <div class="mb-6 flex items-center justify-between">
+              <p class="font-mono text-xs uppercase tracking-[0.08em] text-fg-subtle">Watermark phases</p>
+              <p class="flex gap-2"><span class="badge-cpu">CPU</span><span class="badge-gpu">GPU</span></p>
+            </div>
+            <PhaseList />
+          </div>
+          <a href="/watermarks/" class="btn-ghost -ml-3 mt-6">
+            How invisible watermarks work <span aria-hidden="true">→</span>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -84,8 +159,8 @@ const guides = [
           <p class="kicker">Capabilities</p>
           <h2 id="features-heading" class="section-title mt-3">Measured, not guessed</h2>
           <p class="mt-5 text-fg-muted">
-            GhostFrame replaces one-off filters with a repeatable research workflow. Every change is scored, every
-            export is quality-checked, and every stage leaves a trace in the log.
+            No blur sliders, no guesswork. Every change is scored, every export is quality-checked, and every stage leaves
+            a trace in the log.
           </p>
           <a href="/features/" class="btn-secondary mt-8">All features</a>
         </div>
@@ -112,8 +187,8 @@ const guides = [
           <p class="kicker">Tiers</p>
           <h2 id="tiers-heading" class="section-title mt-3">Six tiers, from a quick pass to full forge</h2>
           <p class="mt-5 text-fg-muted">
-            Tiers are cumulative. Start on CPU with any Windows PC, then move to GPU tiers on Google Colab when a job
-            needs latent refinement or forge.
+            Tiers are cumulative. Start on CPU with any Windows PC, then move to GPU tiers on Google Colab when a job needs
+            latent refinement or forge.
           </p>
         </div>
         <div class="mt-12">
@@ -123,35 +198,6 @@ const guides = [
           GPU tiers fall back to the matching CPU tier when CUDA isn't available.
           <a href="/tiers/" class="link ml-1">How to choose a tier</a>
         </p>
-      </div>
-    </section>
-
-    <!-- Watermarks -->
-    <section class="section border-b border-ink-700" aria-labelledby="wm-heading">
-      <div class="container-page grid gap-14 lg:grid-cols-2 lg:gap-20">
-        <div>
-          <p class="kicker">Invisible watermarks</p>
-          <h2 id="wm-heading" class="section-title mt-3">Watermarks live in pixels, not metadata</h2>
-          <p class="mt-5 text-fg-muted">
-            Marks from OpenAI, Google SynthID and DCT-band schemes are embedded in pixel values and frequency
-            structure, so stripping EXIF leaves them intact. GhostFrame's watermark stage runs on all six tiers and
-            reports each phase separately.
-          </p>
-          <div class="mt-8 rounded-md border border-ink-700 bg-ink-900 px-4 py-3 font-mono text-[12.5px]">
-            <span class="text-fg-subtle">log ›</span>
-            <span class="text-fg"> all_wm phase A </span><span class="text-ghost-400">[OK]</span>
-          </div>
-          <a href="/watermarks/" class="btn-ghost -ml-3 mt-6">
-            How invisible watermarks work <span aria-hidden="true">→</span>
-          </a>
-        </div>
-        <div class="panel p-6 sm:p-8">
-          <div class="mb-7 flex items-center justify-between">
-            <p class="font-mono text-xs uppercase tracking-[0.08em] text-fg-subtle">Watermark phases</p>
-            <p class="flex gap-2"><span class="badge-cpu">CPU</span><span class="badge-gpu">GPU</span></p>
-          </div>
-          <PhaseList />
-        </div>
       </div>
     </section>
 
@@ -181,7 +227,7 @@ const guides = [
     </section>
 
     <!-- FAQ -->
-    <section class="section" aria-labelledby="faq-heading">
+    <section class="section border-b border-ink-700" aria-labelledby="faq-heading">
       <div class="container-page grid gap-12 lg:grid-cols-[22rem_1fr] lg:gap-20">
         <div>
           <p class="kicker">FAQ</p>
@@ -195,7 +241,97 @@ const guides = [
       </div>
     </section>
 
+    <!-- Contact -->
+    <section class="section border-b border-ink-700" aria-labelledby="contact-heading">
+      <div class="container-page">
+        <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div class="max-w-xl">
+            <p class="kicker">Contact</p>
+            <h2 id="contact-heading" class="section-title mt-3">Talk to a human</h2>
+            <p class="mt-5 text-fg-muted">Questions about tiers, setup or licensing? Reach us on whichever channel suits you.</p>
+          </div>
+          <a href="/contact/" class="btn-ghost -ml-3 self-start md:ml-0 md:self-auto">All contact options <span aria-hidden="true">→</span></a>
+        </div>
+        <ul class="mt-12 grid gap-px overflow-hidden rounded-lg border border-ink-700 bg-ink-700 sm:grid-cols-2 lg:grid-cols-4">
+          {
+            contact.channels.map((c) => (
+              <li class="bg-ink-950">
+                <a
+                  href={c.href}
+                  class="group flex h-full flex-col p-6 transition-colors hover:bg-ink-900"
+                  {...(c.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}
+                >
+                  <span class="flex h-10 w-10 items-center justify-center rounded-md border border-ink-600 bg-ink-900 text-fg transition-colors group-hover:border-ghost-600/60 group-hover:text-ghost-300">
+                    <ContactIcon id={c.id} class="h-[18px] w-[18px]" />
+                  </span>
+                  <span class="mt-5 font-medium text-fg">{c.label}</span>
+                  <span class="mt-1 break-all font-mono text-[13px] text-fg-muted">{c.handle}</span>
+                  <span class="mt-3 text-sm text-fg-subtle">{c.note}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
     <CtaBand />
   </main>
   <Footer />
 </BaseLayout>
+
+<style>
+  /* Ghost: an outlined word that flickers faintly, like a trace you almost see */
+  .gf-ghost-word {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255, 138, 122, 0.55);
+    animation: gf-flicker 6s ease-in-out infinite;
+  }
+  @keyframes gf-flicker {
+    0%,
+    100% {
+      opacity: 0.85;
+      filter: blur(0);
+    }
+    45% {
+      opacity: 0.35;
+      filter: blur(1.5px);
+    }
+    50% {
+      opacity: 0.6;
+      filter: blur(0.5px);
+    }
+  }
+  /* Frame: the word sits inside viewfinder corners */
+  .gf-framed {
+    padding: 0.04em 0.14em;
+    background:
+      linear-gradient(theme("colors.ghost.400"), theme("colors.ghost.400")) left top / 0.28em 3px no-repeat,
+      linear-gradient(theme("colors.ghost.400"), theme("colors.ghost.400")) left top / 3px 0.28em no-repeat,
+      linear-gradient(theme("colors.ghost.400"), theme("colors.ghost.400")) right top / 0.28em 3px no-repeat,
+      linear-gradient(theme("colors.ghost.400"), theme("colors.ghost.400")) right top / 3px 0.28em no-repeat,
+      linear-gradient(theme("colors.ghost.400"), theme("colors.ghost.400")) left bottom / 0.28em 3px no-repeat,
+      linear-gradient(theme("colors.ghost.400"), theme("colors.ghost.400")) left bottom / 3px 0.28em no-repeat,
+      linear-gradient(theme("colors.ghost.400"), theme("colors.ghost.400")) right bottom / 0.28em 3px no-repeat,
+      linear-gradient(theme("colors.ghost.400"), theme("colors.ghost.400")) right bottom / 3px 0.28em no-repeat;
+  }
+  /* A light pulse travels across the four pipeline steps */
+  .gf-progress {
+    width: 25%;
+    animation: gf-travel 6s ease-in-out infinite;
+  }
+  @keyframes gf-travel {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(400%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gf-ghost-word,
+    .gf-progress {
+      animation: none;
+    }
+  }
+</style>

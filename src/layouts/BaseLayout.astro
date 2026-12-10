@@ -7,6 +7,7 @@ import "@fontsource/ibm-plex-mono/latin-500.css";
 import "@/styles/global.css";
 import type { FaqItem } from "@/data/faqs";
 import type { PageMeta } from "@/data/pages.mjs";
+import { contact, sameAs } from "@/data/contact";
 import {
   bundledReleaseDate,
   bundledReleaseVersion,
@@ -47,8 +48,18 @@ const graph: Record<string, unknown>[] = [
   {
     "@type": "Organization",
     "@id": orgId,
-    name: "GhostFrame",
+    name: "GhostFrame Media",
+    alternateName: "GhostFrame",
     url: abs("/"),
+    email: contact.email,
+    sameAs,
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      email: contact.email,
+      telephone: contact.phone,
+      availableLanguage: ["en"],
+    },
     logo: { "@type": "ImageObject", url: abs("/icon-512.png"), width: 512, height: 512 },
   },
   {

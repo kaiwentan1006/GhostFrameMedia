@@ -1,28 +1,46 @@
 ---
 import { footerNav } from "@/data/nav";
+import { contact } from "@/data/contact";
 import Logo from "@/components/Logo.astro";
+import ContactIcon from "@/components/ContactIcon.astro";
 import { bundledReleaseVersion } from "@/config/release";
 
 const year = new Date().getFullYear();
 ---
 
 <footer class="border-t border-ink-700 bg-ink-950">
-  <div class="container-page grid gap-12 py-16 lg:grid-cols-[1.2fr_2fr]">
+  <div class="container-page grid gap-12 py-16 lg:grid-cols-[1fr_2.4fr]">
     <div class="max-w-xs">
-      <a href="/" class="inline-flex items-center gap-2.5" aria-label="GhostFrame home">
+      <a href="/" class="inline-flex items-center gap-2.5" aria-label="GhostFrame Media home">
         <Logo />
         <span class="text-[15px] font-semibold tracking-tight text-fg">GhostFrame</span>
+        <span class="rounded border border-ink-600 px-1 font-mono text-[10px] uppercase tracking-[0.12em] text-fg-subtle">Media</span>
       </a>
       <p class="mt-4 text-sm leading-relaxed text-fg-subtle">
-        A Windows toolkit for synthetic-image detector and invisible-watermark research, on media you own or are
-        authorized to test.
+        Lower AI image detector scores and remove invisible watermarks, while the image you deliver stays intact.
       </p>
-      <p class="mt-5 font-mono text-xs text-fg-subtle">
+      <ul class="mt-6 flex gap-2" aria-label="Social and contact">
+        {
+          contact.channels.map((c) => (
+            <li>
+              <a
+                href={c.href}
+                class="flex h-9 w-9 items-center justify-center rounded-md border border-ink-700 text-fg-muted transition-colors hover:border-ink-600 hover:text-fg"
+                aria-label={`${c.label}: ${c.handle}`}
+                {...(c.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}
+              >
+                <ContactIcon id={c.id} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-6 font-mono text-xs text-fg-subtle">
         Latest release <a href="/download/" class="text-fg-muted hover:text-fg">v{bundledReleaseVersion}</a>
       </p>
     </div>
 
-    <nav class="grid grid-cols-2 gap-8 sm:grid-cols-4" aria-label="Footer">
+    <nav class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5" aria-label="Footer">
       {
         footerNav.map((group) => (
           <div>
@@ -39,17 +57,37 @@ const year = new Date().getFullYear();
           </div>
         ))
       }
+      <div>
+        <p class="font-mono text-xs uppercase tracking-[0.08em] text-fg-subtle">Contact</p>
+        <ul class="mt-4 space-y-2.5">
+          {
+            contact.channels.map((c) => (
+              <li>
+                <a
+                  href={c.href}
+                  class="inline-flex items-center gap-2 text-sm text-fg-muted transition-colors hover:text-fg"
+                  {...(c.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}
+                >
+                  <ContactIcon id={c.id} class="h-3.5 w-3.5 shrink-0" />
+                  {c.label}
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a href="/contact/" class="text-sm text-fg-muted transition-colors hover:text-fg">Contact page</a>
+          </li>
+        </ul>
+      </div>
     </nav>
   </div>
   <div class="border-t border-ink-800">
-    <div
-      class="container-page flex flex-col gap-2 py-6 text-xs text-fg-subtle sm:flex-row sm:items-center sm:justify-between"
-    >
-      <p>© {year} GhostFrame. All rights reserved.</p>
+    <div class="container-page flex flex-col gap-2 py-6 text-xs text-fg-subtle sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} GhostFrame Media. All rights reserved.</p>
       <p>
-        Use is subject to the <a href="/responsible-use/" class="underline underline-offset-2 hover:text-fg-muted"
-          >responsible use policy</a
-        >.
+        <a href={`mailto:${contact.email}`} class="hover:text-fg-muted">{contact.email}</a>
+        <span class="mx-2" aria-hidden="true">·</span>
+        Use is subject to the <a href="/responsible-use/" class="underline underline-offset-2 hover:text-fg-muted">responsible use policy</a>.
       </p>
     </div>
   </div>

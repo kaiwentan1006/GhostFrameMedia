@@ -1,0 +1,48 @@
+---
+import PageLayout from "@/layouts/PageLayout.astro";
+import ContactIcon from "@/components/ContactIcon.astro";
+import { contact } from "@/data/contact";
+---
+
+<PageLayout
+  path="/contact/"
+  kicker="Support"
+  lede="Questions about tiers, installation, updates or licensing? Pick the channel that suits you."
+  schema="basic"
+  toc={false}
+  related={[
+    { href: "/faq/", label: "FAQ", desc: "The quickest answers to common questions." },
+    { href: "/download/", label: "Download", desc: "Installer, checksum and requirements." },
+    { href: "/how-it-works/", label: "How it works", desc: "The pipeline, stage by stage." },
+  ]}
+>
+  <ul class="not-prose grid gap-px overflow-hidden rounded-lg border border-ink-700 bg-ink-700 sm:grid-cols-2">
+    {
+      contact.channels.map((c) => (
+        <li class="bg-ink-950">
+          <a
+            href={c.href}
+            class="group flex h-full items-start gap-4 p-6 transition-colors hover:bg-ink-900"
+            {...(c.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}
+          >
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-ink-600 bg-ink-900 text-fg group-hover:text-ghost-300">
+              <ContactIcon id={c.id} class="h-[18px] w-[18px]" />
+            </span>
+            <span class="min-w-0">
+              <span class="block font-medium text-fg">{c.label}</span>
+              <span class="mt-1 block break-all font-mono text-[13px] text-fg-muted">{c.handle}</span>
+              <span class="mt-2 block text-sm text-fg-subtle">{c.note}</span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2>Before you write</h2>
+  <ul>
+    <li>Check the <a href="/faq/">FAQ</a>. Most setup and hardware questions are answered there.</li>
+    <li>For installer issues, include your Windows version and the GhostFrame version from the <a href="/download/">download page</a>.</li>
+    <li>For processing questions, mention the tier you used and attach the run log if you can.</li>
+  </ul>
+</PageLayout>

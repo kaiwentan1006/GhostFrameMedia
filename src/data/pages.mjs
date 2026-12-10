@@ -39,7 +39,7 @@ export const pages = [
       "Get the GhostFrame installer for Windows 10 and 11 (64-bit). Check the version, SHA-256 checksum, system requirements and how automatic updates work.",
     ogTitle: "Download for Windows 10 & 11",
     og: "download",
-    updated: "2026-12-10",
+    updated: "2026-12-11",
     priority: 0.9,
     changefreq: "weekly",
   },
@@ -150,6 +150,18 @@ export const pages = [
     updated: "2026-12-10",
     priority: 0.7,
     changefreq: "monthly",
+  },
+  {
+    path: "/contact/",
+    title: "Contact GhostFrame Media",
+    h1: "Contact",
+    description:
+      "Reach GhostFrame Media by email at support@ghostframe.media, on X, WhatsApp or Telegram for support, licensing and release questions.",
+    ogTitle: "Contact GhostFrame Media",
+    og: "contact",
+    updated: "2026-12-11",
+    priority: 0.5,
+    changefreq: "yearly",
   },
   {
     path: "/responsible-use/",
