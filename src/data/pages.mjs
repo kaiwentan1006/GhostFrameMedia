@@ -21,13 +21,13 @@
 export const pages = [
   {
     path: "/",
-    title: "GhostFrame — AI Image Detector & Watermark Research Toolkit",
-    h1: "Test AI image detectors and invisible watermarks on your own hardware",
+    title: "GhostFrame — AI Image Detector Bypass & Watermark Toolkit",
+    h1: "Bypass AI image detectors without wrecking the image",
     description:
-      "Windows desktop toolkit for synthetic-image research: six processing tiers, invisible watermark removal stages, and SSIM-guarded exports. Free download.",
+      "Windows toolkit that lowers AI image detector scores and removes invisible watermarks, with six tiers and SSIM-guarded exports. Free download.",
     ogTitle: "AI image detector bypass & watermark research toolkit",
     og: "home",
-    updated: "2026-12-10",
+    updated: "2026-12-11",
     priority: 1.0,
     changefreq: "weekly",
   },
@@ -57,13 +57,13 @@ export const pages = [
   },
   {
     path: "/features/",
-    title: "Features: Detector Research, Watermarks, Quality Guard",
+    title: "Features: Detector Bypass, Watermarks, Quality Guard",
     h1: "Features",
     description:
       "What GhostFrame includes: local ONNX detector scoring, Spectral Identity Preservation, invisible watermark stages, scanner consensus and a Windows app.",
     ogTitle: "Everything included in GhostFrame",
     og: "features",
-    updated: "2026-12-10",
+    updated: "2026-12-11",
     priority: 0.8,
     changefreq: "monthly",
   },
@@ -93,13 +93,13 @@ export const pages = [
   },
   {
     path: "/ai-detector-bypass/",
-    title: "AI Image Detector Research: Proxies & Consensus",
-    h1: "AI image detector research",
+    title: "AI Image Detector Bypass: How GhostFrame Does It",
+    h1: "AI image detector bypass",
     description:
-      "How GhostFrame measures and lowers synthetic-image scores on local ONNX detectors and DeepAI-style proxies, without sacrificing image quality.",
-    ogTitle: "AI image detector research",
+      "How GhostFrame lowers AI image detector scores using local ONNX ensembles, DeepAI-style proxies and scanner consensus, while keeping image quality intact.",
+    ogTitle: "AI image detector bypass",
     og: "ai-detector-bypass",
-    updated: "2026-12-10",
+    updated: "2026-12-11",
     priority: 0.8,
     changefreq: "monthly",
   },

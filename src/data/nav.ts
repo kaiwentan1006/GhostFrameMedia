@@ -6,7 +6,7 @@ export const primaryNav: NavItem[] = [
   { href: "/how-it-works/", label: "How it works" },
   { href: "/tiers/", label: "Tiers" },
   { href: "/watermarks/", label: "Watermarks" },
-  { href: "/ai-detector-bypass/", label: "Detector research" },
+  { href: "/ai-detector-bypass/", label: "Detector bypass" },
   { href: "/faq/", label: "FAQ" },
 ];
 
@@ -26,7 +26,7 @@ export const footerNav: NavGroup[] = [
     items: [
       { href: "/how-it-works/", label: "How it works" },
       { href: "/watermarks/", label: "Invisible watermarks" },
-      { href: "/ai-detector-bypass/", label: "Detector research" },
+      { href: "/ai-detector-bypass/", label: "AI detector bypass" },
       { href: "/gpu-colab/", label: "GPU on Colab" },
     ],
   },

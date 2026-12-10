@@ -5,7 +5,7 @@ export const features: Feature[] = [
     title: "Detector-aware processing",
     body: "Scores every image against local ONNX detector ensembles and DeepAI-style proxies before and after each stage, so changes are driven by measurement rather than a blur slider.",
     href: "/ai-detector-bypass/",
-    label: "Detector research",
+    label: "AI detector bypass",
   },
   {
     title: "Spectral Identity Preservation",
