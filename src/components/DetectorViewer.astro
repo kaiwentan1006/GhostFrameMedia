@@ -1,101 +1,126 @@
 ---
-import Scene from "@/components/Scene.astro";
+import { Image } from "astro:assets";
+import original from "@/assets/samples/portrait-original.png";
+import output from "@/assets/samples/portrait-ghostframe.jpg";
 
-// Detector "attention" blobs over the scene: [cx, cy, r, intensity]
+// Illustrative detector "attention" (viewBox 400×400): hair, edges, background, fabric — not the face. [cx, cy, r, intensity]
 const blobs: [number, number, number, number][] = [
-  [252, 268, 95, 1],
-  [168, 214, 70, 0.75],
-  [62, 246, 58, 0.6],
-  [32, 380, 85, 0.85],
-  [362, 372, 80, 0.8],
-  [110, 90, 70, 0.4],
-  [300, 120, 55, 0.35],
+  [200, 92, 62, 0.75], // hair texture
+  [122, 128, 44, 0.6],
+  [282, 124, 44, 0.6],
+  [70, 70, 52, 0.4], // background noise
+  [340, 64, 50, 0.4],
+  [200, 300, 34, 0.35], // jawline / neck
+  [96, 352, 52, 0.5], // fabric
+  [310, 356, 52, 0.5],
 ];
+
+const imgProps = {
+  widths: [460, 920],
+  sizes: "(min-width: 1024px) 460px, 92vw",
+  format: "webp" as const,
+  quality: 86,
+  loading: "eager" as const,
+};
 ---
 
 <figure class="gf-viewer relative mx-auto w-full max-w-[460px]" data-viewer style="--split: 56%">
   <div class="relative">
-  <!-- Viewfinder brackets -->
+    <!-- Viewfinder brackets -->
     <div class="pointer-events-none absolute -inset-3 sm:-inset-4" aria-hidden="true">
       <span class="absolute left-0 top-0 h-6 w-6 rounded-tl-md border-l-2 border-t-2 border-ghost-400"></span>
       <span class="absolute right-0 top-0 h-6 w-6 rounded-tr-md border-r-2 border-t-2 border-ghost-400"></span>
       <span class="absolute bottom-0 left-0 h-6 w-6 rounded-bl-md border-b-2 border-l-2 border-ghost-400"></span>
       <span class="absolute bottom-0 right-0 h-6 w-6 rounded-br-md border-b-2 border-r-2 border-ghost-400"></span>
     </div>
-  <div
-    class="gf-frame relative aspect-[4/5] cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-lg border border-ink-600 bg-ink-900 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.8)]"
-    data-frame
-  >
-    <Scene uid="hero" class="absolute inset-0 h-full w-full" />
 
-    <!-- Detector view (left of the split) -->
-    <div class="gf-detect absolute inset-0" aria-hidden="true">
-      <div class="absolute inset-0 backdrop-brightness-[.55] backdrop-grayscale"></div>
-      <svg class="absolute inset-0 h-full w-full" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <radialGradient id="hm-blob">
-            <stop offset="0" stop-color="#ff4b3a" stop-opacity="0.85"></stop>
-            <stop offset="0.45" stop-color="#f5b74e" stop-opacity="0.45"></stop>
-            <stop offset="1" stop-color="#f5b74e" stop-opacity="0"></stop>
-          </radialGradient>
-          <pattern id="hm-dct" width="25" height="25" patternUnits="userSpaceOnUse">
-            <path d="M25 0V25H0" fill="none" stroke="#fff" stroke-opacity="0.13" stroke-width="0.6"></path>
-          </pattern>
-          <pattern id="hm-wm" width="16" height="16" patternUnits="userSpaceOnUse">
-            <path d="M8 6v4M6 8h4" stroke="#93e0c8" stroke-width="0.7" stroke-linecap="round" opacity="0.7"></path>
-            <circle cx="1" cy="1" r="0.6" fill="#93e0c8" opacity="0.5"></circle>
-          </pattern>
-        </defs>
-        <g style="mix-blend-mode: screen">
-          {blobs.map(([cx, cy, r, k]) => <circle cx={cx} cy={cy} r={r} fill="url(#hm-blob)" opacity={k} />)}
-        </g>
-        <rect width="400" height="500" fill="url(#hm-wm)" opacity="0.55"></rect>
-        <rect width="400" height="500" fill="url(#hm-dct)"></rect>
-      </svg>
-      <div class="gf-scan absolute inset-x-0 h-24 bg-gradient-to-b from-transparent via-ghost-300/25 to-transparent"></div>
+    <div
+      class="gf-frame relative aspect-square cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-lg border border-ink-600 bg-ink-900 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.8)]"
+      data-frame
+    >
+      <!-- GhostFrame output (base layer) -->
+      <Image
+        src={output}
+        alt="The same portrait after GhostFrame processing"
+        class="absolute inset-0 h-full w-full object-cover"
+        fetchpriority="high"
+        {...imgProps}
+      />
 
-      <span class="absolute left-3 top-3 rounded bg-ink-950/80 px-2 py-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#ff8a7a] backdrop-blur">
-        ● Detector view
-      </span>
-      <span class="absolute bottom-3 left-3 rounded border border-[#ff6b5a]/40 bg-ink-950/80 px-2 py-1 font-mono text-[10.5px] text-fg backdrop-blur">
-        AI score <span class="text-[#ff8a7a]">▮▮▮▮▮▮▮▯</span>
-      </span>
-    </div>
+      <!-- AI original with detector overlay (left of the split) -->
+      <div class="gf-detect absolute inset-0">
+        <Image
+          src={original}
+          alt="AI-generated portrait before GhostFrame processing"
+          class="absolute inset-0 h-full w-full object-cover"
+          {...imgProps}
+        />
+        <div aria-hidden="true">
+          <div class="absolute inset-0 bg-ink-950/25"></div>
+          <svg class="absolute inset-0 h-full w-full" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <radialGradient id="hm-blob">
+                <stop offset="0" stop-color="#ff4b3a" stop-opacity="0.75"></stop>
+                <stop offset="0.5" stop-color="#f5b74e" stop-opacity="0.35"></stop>
+                <stop offset="1" stop-color="#f5b74e" stop-opacity="0"></stop>
+              </radialGradient>
+              <pattern id="hm-dct" width="25" height="25" patternUnits="userSpaceOnUse">
+                <path d="M25 0V25H0" fill="none" stroke="#fff" stroke-opacity="0.14" stroke-width="0.6"></path>
+              </pattern>
+              <pattern id="hm-wm" width="16" height="16" patternUnits="userSpaceOnUse">
+                <path d="M8 6v4M6 8h4" stroke="#93e0c8" stroke-width="0.7" stroke-linecap="round" opacity="0.65"></path>
+              </pattern>
+            </defs>
+            <g style="mix-blend-mode: screen">
+              {blobs.map(([cx, cy, r, k]) => <circle cx={cx} cy={cy} r={r} fill="url(#hm-blob)" opacity={k} />)}
+            </g>
+            <rect width="400" height="400" fill="url(#hm-wm)" opacity="0.45"></rect>
+            <rect width="400" height="400" fill="url(#hm-dct)"></rect>
+          </svg>
+          <div class="gf-scan absolute inset-x-0 h-24 bg-gradient-to-b from-transparent via-ghost-300/25 to-transparent"></div>
+          <span class="absolute left-3 top-3 rounded bg-ink-950/80 px-2 py-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#ff8a7a] backdrop-blur">
+            ● AI original
+          </span>
+          <span class="absolute bottom-3 left-3 rounded border border-[#ff6b5a]/40 bg-ink-950/80 px-2 py-1 font-mono text-[10.5px] text-fg backdrop-blur">
+            AI score <span class="text-[#ff8a7a]">▮▮▮▮▮▮▮▯</span>
+          </span>
+        </div>
+      </div>
 
-    <!-- Delivered view labels (right of the split) -->
-    <div class="gf-clean pointer-events-none absolute inset-0" aria-hidden="true">
-      <span class="absolute right-3 top-3 rounded bg-ink-950/70 px-2 py-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-ghost-300 backdrop-blur">
-        Delivered ●
-      </span>
-      <span class="absolute bottom-3 right-3 rounded border border-ghost-500/40 bg-ink-950/70 px-2 py-1 font-mono text-[10.5px] text-fg backdrop-blur">
-        AI score <span class="text-ghost-300">▮▯▯▯▯▯▯▯</span>
-      </span>
-    </div>
+      <!-- Output labels (right of the split) -->
+      <div class="gf-clean pointer-events-none absolute inset-0" aria-hidden="true">
+        <span class="absolute right-3 top-3 rounded bg-ink-950/70 px-2 py-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-ghost-300 backdrop-blur">
+          <span class="hidden sm:inline">GhostFrame </span>output ●
+        </span>
+        <span class="absolute bottom-3 right-3 rounded border border-ghost-500/40 bg-ink-950/70 px-2 py-1 font-mono text-[10.5px] text-fg backdrop-blur">
+          AI score <span class="text-ghost-300">▮▯▯▯▯▯▯▯</span>
+        </span>
+      </div>
 
-    <!-- Split handle -->
-    <div class="gf-handle absolute inset-y-0 w-0" aria-hidden="false">
-      <span class="absolute inset-y-0 -left-px w-0.5 bg-fg/90 shadow-[0_0_12px_rgba(255,255,255,0.5)]"></span>
-      <button
-        type="button"
-        class="absolute left-0 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-ink-950/80 text-fg shadow-lg backdrop-blur transition-transform hover:scale-105"
-        role="slider"
-        aria-label="Compare detector view and delivered image"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-valuenow="56"
-        data-knob
-      >
-        <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M6 4 2 8l4 4M10 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
-        </svg>
-      </button>
+      <!-- Split handle -->
+      <div class="gf-handle absolute inset-y-0 w-0">
+        <span class="absolute inset-y-0 -left-px w-0.5 bg-fg/90 shadow-[0_0_12px_rgba(255,255,255,0.5)]" aria-hidden="true"></span>
+        <button
+          type="button"
+          class="absolute left-0 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-ink-950/80 text-fg shadow-lg backdrop-blur transition-transform hover:scale-105"
+          role="slider"
+          aria-label="Compare the AI original with the GhostFrame output"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="56"
+          data-knob
+        >
+          <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M6 4 2 8l4 4M10 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </button>
+      </div>
     </div>
   </div>
-  </div>
 
-  <figcaption class="mt-6 flex items-center justify-between gap-4 font-mono text-[11px] text-fg-subtle">
-    <span>GF · VIEW 01 &nbsp;·&nbsp; DCT 8×8 &nbsp;·&nbsp; SIP on</span>
-    <span>Illustration · drag to compare</span>
+  <figcaption class="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[11px] text-fg-subtle">
+    <span>Real input &amp; GhostFrame output</span>
+    <span>Detector overlay illustrative · drag to compare</span>
   </figcaption>
 </figure>
 
@@ -143,7 +168,7 @@ const blobs: [number, number, number, number][] = [
       split = Math.min(96, Math.max(4, v));
       root.style.setProperty("--split", `${split}%`);
       knob.setAttribute("aria-valuenow", String(Math.round(split)));
-      knob.setAttribute("aria-valuetext", `${Math.round(split)}% detector view`);
+      knob.setAttribute("aria-valuetext", `${Math.round(split)}% AI original`);
     };
     const fromEvent = (e: PointerEvent) => {
       const r = frame.getBoundingClientRect();

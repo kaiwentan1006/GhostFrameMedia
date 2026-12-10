@@ -128,26 +128,32 @@ const guides = [
 
     <!-- Watermarks: the lens -->
     <section class="section border-b border-ink-700" aria-labelledby="wm-heading">
-      <div class="container-page grid items-center gap-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-20">
-        <WatermarkLens />
-        <div>
+      <div class="container-page">
+        <div class="max-w-2xl">
           <p class="kicker">Invisible watermarks</p>
           <h2 id="wm-heading" class="section-title mt-3">Invisible to you. Obvious to a detector.</h2>
-          <p class="mt-5 text-fg-muted">
-            Marks from OpenAI, Google SynthID and DCT-band schemes are embedded in pixel values and frequency structure,
-            so stripping EXIF leaves them in place. GhostFrame's watermark stage runs on all six tiers and reports each
-            phase separately.
-          </p>
-          <div class="mt-8 panel p-6">
+        </div>
+        <div class="mt-12">
+          <WatermarkLens />
+        </div>
+        <div class="mt-14 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-20">
+          <div>
+            <p class="text-lg leading-relaxed text-fg-muted">
+              The two images above look the same to you. Marks from OpenAI, Google SynthID and DCT-band schemes live in
+              pixel values and frequency structure, so stripping EXIF leaves them in place. GhostFrame's watermark stage
+              runs on all six tiers and reports each phase separately.
+            </p>
+            <a href="/watermarks/" class="btn-ghost -ml-3 mt-6">
+              How invisible watermarks work <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          <div class="panel p-6">
             <div class="mb-6 flex items-center justify-between">
               <p class="font-mono text-xs uppercase tracking-[0.08em] text-fg-subtle">Watermark phases</p>
               <p class="flex gap-2"><span class="badge-cpu">CPU</span><span class="badge-gpu">GPU</span></p>
             </div>
             <PhaseList />
           </div>
-          <a href="/watermarks/" class="btn-ghost -ml-3 mt-6">
-            How invisible watermarks work <span aria-hidden="true">→</span>
-          </a>
         </div>
       </div>
     </section>

@@ -1,31 +1,43 @@
 ---
-import Scene from "@/components/Scene.astro";
+import { Image } from "astro:assets";
+import original from "@/assets/samples/landscape-original.png";
+import output from "@/assets/samples/landscape-ghostframe.jpg";
+
+const imgProps = {
+  widths: [640, 1100, 1672],
+  sizes: "(min-width: 1200px) 1100px, 94vw",
+  format: "webp" as const,
+  quality: 84,
+  loading: "lazy" as const,
+};
 ---
 
 <figure class="relative" data-lens>
   <div
-    class="gf-lens-frame relative aspect-[4/3] overflow-hidden lg:aspect-[4/5] rounded-lg border border-ink-600 bg-ink-900"
-    style="--x: 50%; --y: 45%; --r: 92px"
+    class="gf-lens-frame relative aspect-[1672/941] cursor-none overflow-hidden rounded-lg border border-ink-600 bg-ink-900"
+    style="--x: 50%; --y: 45%; --r: 110px"
     data-lens-frame
   >
-    <Scene uid="lens" class="absolute inset-0 h-full w-full" />
+    <!-- What you see: the GhostFrame output -->
+    <Image src={output} alt="Mountain lake landscape after GhostFrame processing" class="absolute inset-0 h-full w-full object-cover" {...imgProps} />
 
-    <!-- Hidden layer: only visible inside the lens -->
+    <!-- What's underneath: the AI original and its hidden signal, only inside the lens -->
     <div class="gf-reveal absolute inset-0" aria-hidden="true">
-      <div class="absolute inset-0 backdrop-brightness-[.45] backdrop-contrast-150 backdrop-grayscale"></div>
-      <svg class="absolute inset-0 h-full w-full" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+      <Image src={original} alt="" class="absolute inset-0 h-full w-full object-cover" {...imgProps} />
+      <div class="absolute inset-0 bg-ink-950/35"></div>
+      <svg class="absolute inset-0 h-full w-full" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <pattern id="wm-glyph" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
-            <path d="M11 6.5 15.5 11 11 15.5 6.5 11Z" fill="none" stroke="#93e0c8" stroke-width="0.8"></path>
-            <circle cx="11" cy="11" r="1" fill="#93e0c8"></circle>
-            <circle cx="0" cy="0" r="0.7" fill="#f5b74e"></circle>
+          <pattern id="wm-glyph" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+            <path d="M22 13 31 22 22 31 13 22Z" fill="none" stroke="#93e0c8" stroke-width="1.6"></path>
+            <circle cx="22" cy="22" r="2" fill="#93e0c8"></circle>
+            <circle cx="0" cy="0" r="1.4" fill="#f5b74e"></circle>
           </pattern>
-          <pattern id="wm-wave" width="6" height="300" patternUnits="userSpaceOnUse">
-            <rect width="1" height="300" fill="#93e0c8" opacity="0.18"></rect>
+          <pattern id="wm-wave" width="12" height="941" patternUnits="userSpaceOnUse">
+            <rect width="2" height="941" fill="#93e0c8" opacity="0.16"></rect>
           </pattern>
         </defs>
-        <rect width="400" height="300" fill="url(#wm-wave)"></rect>
-        <rect width="400" height="300" fill="url(#wm-glyph)"></rect>
+        <rect width="1672" height="941" fill="url(#wm-wave)"></rect>
+        <rect width="1672" height="941" fill="url(#wm-glyph)"></rect>
       </svg>
     </div>
 
@@ -33,16 +45,17 @@ import Scene from "@/components/Scene.astro";
     <div class="gf-ring pointer-events-none absolute" aria-hidden="true">
       <span class="absolute inset-0 rounded-full border-2 border-ghost-300/90 shadow-[0_0_0_1px_rgba(0,0,0,0.4),0_0_30px_rgba(93,224,187,0.35)]"></span>
       <span class="absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded bg-ink-950/85 px-2 py-0.5 font-mono text-[10.5px] text-ghost-300 backdrop-blur">
-        watermark signal · found
+        AI original · hidden signal
       </span>
     </div>
 
-    <span class="pointer-events-none absolute left-3 top-3 rounded bg-ink-950/75 px-2 py-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-fg-muted backdrop-blur" aria-hidden="true">
-      Looks clean to you
+    <span class="pointer-events-none absolute left-3 top-3 rounded bg-ink-950/75 px-2 py-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-ghost-300 backdrop-blur" aria-hidden="true">
+      GhostFrame output
     </span>
   </div>
-  <figcaption class="mt-4 font-mono text-[11px] text-fg-subtle">
-    Illustration · move across the image to look beneath the pixels
+  <figcaption class="mt-4 flex flex-wrap justify-between gap-x-4 gap-y-1 font-mono text-[11px] text-fg-subtle">
+    <span>Real input &amp; GhostFrame output · move across the image to look beneath it</span>
+    <span>Watermark pattern illustrative</span>
   </figcaption>
 </figure>
 
@@ -66,7 +79,7 @@ import Scene from "@/components/Scene.astro";
 
 <script>
   document.querySelectorAll<HTMLElement>("[data-lens-frame]").forEach((frame) => {
-    let auto = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const auto = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let hovering = false;
     let visible = false;
 
@@ -89,8 +102,8 @@ import Scene from "@/components/Scene.astro";
     const tick = (t: number) => {
       if (visible && !hovering) {
         const r = frame.getBoundingClientRect();
-        const s = (t - t0) / 2600;
-        place(r.width * (0.5 + 0.3 * Math.sin(s)), r.height * (0.48 + 0.22 * Math.sin(2 * s)));
+        const s = (t - t0) / 2800;
+        place(r.width * (0.5 + 0.32 * Math.sin(s)), r.height * (0.5 + 0.22 * Math.sin(2 * s)));
       }
       requestAnimationFrame(tick);
     };
