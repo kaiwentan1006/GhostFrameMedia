@@ -35,8 +35,9 @@ export function installerDownloadHref(): string {
 }
 
 /** Human-readable installer size: from manifest size_bytes, else the file in public/ at build time. */
+// Binary megabytes (1 MB = 1,048,576 bytes), matching what Windows Explorer and GitHub show.
 export function installerSizeLabel(): string {
-  if (m.size_bytes) return `${Math.round(m.size_bytes / 1_000_000)} MB`;
+  if (m.size_bytes) return `${Math.round(m.size_bytes / 1_048_576)} MB`;
   const path = m.installer_path;
   if (!path || path.startsWith("http")) return "";
   try {
@@ -44,7 +45,7 @@ export function installerSizeLabel(): string {
     const file = join(process.cwd(), "public", path);
     const bytes = statSync(file).size;
     if (!bytes) return "";
-    return `${Math.round(bytes / 1_000_000)} MB`;
+    return `${Math.round(bytes / 1_048_576)} MB`;
   } catch {
     return "";
   }
