@@ -9,6 +9,7 @@ type ReleaseManifest = {
   installer_path?: string;
   installer_url?: string;
   sha256?: string;
+  size_bytes?: number;
   min_version?: string;
   release_notes?: string;
 };
@@ -33,8 +34,9 @@ export function installerDownloadHref(): string {
   return origin ? `${origin}${path}` : path;
 }
 
-/** Human-readable installer size when the file is present in public/ at build time. */
+/** Human-readable installer size: from manifest size_bytes, else the file in public/ at build time. */
 export function installerSizeLabel(): string {
+  if (m.size_bytes) return `${Math.round(m.size_bytes / 1_000_000)} MB`;
   const path = m.installer_path;
   if (!path || path.startsWith("http")) return "";
   try {
