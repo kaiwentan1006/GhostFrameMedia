@@ -14,7 +14,7 @@ const imgProps = {
 
 <figure class="relative" data-lens>
   <div
-    class="gf-lens-frame relative aspect-[1672/941] cursor-none overflow-hidden rounded-lg border border-ink-600 bg-ink-900"
+    class="gf-lens-frame relative aspect-[1672/941] cursor-crosshair overflow-hidden rounded-lg border border-ink-600 bg-ink-900"
     style="--x: 50%; --y: 45%; --r: 110px"
     data-lens-frame
   >
@@ -95,18 +95,22 @@ const imgProps = {
     });
     frame.addEventListener("pointerleave", () => (hovering = false));
 
-    new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(frame);
-
     // Idle drift along a slow figure-eight so the effect is discoverable without a mouse.
+    // The loop only runs while the lens is on screen.
     const t0 = performance.now();
+    let raf = 0;
     const tick = (t: number) => {
-      if (visible && !hovering) {
+      if (!hovering) {
         const r = frame.getBoundingClientRect();
         const s = (t - t0) / 2800;
         place(r.width * (0.5 + 0.32 * Math.sin(s)), r.height * (0.5 + 0.22 * Math.sin(2 * s)));
       }
-      requestAnimationFrame(tick);
+      raf = visible ? requestAnimationFrame(tick) : 0;
     };
-    if (auto) requestAnimationFrame(tick);
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (auto && visible && !raf) raf = requestAnimationFrame(tick);
+    }).observe(frame);
   });
 </script>

@@ -5,21 +5,20 @@ import {
   bundledReleaseVersion,
   bundledSha256,
   bundledReleaseNotes,
+  downloadPath,
   formatDate,
-  installerDownloadHref,
   installerFileName,
   installerSizeLabel,
 } from "@/config/release";
 
-const href = installerDownloadHref();
 const size = installerSizeLabel();
 const specs = [
-  { k: "Version", v: bundledReleaseVersion, id: "gf-ver" },
-  { k: "Released", v: bundledReleaseDate ? formatDate(bundledReleaseDate) : "—", id: "gf-date" },
+  { k: "Version", v: bundledReleaseVersion },
+  { k: "Released", v: bundledReleaseDate ? formatDate(bundledReleaseDate) : "—" },
   { k: "File", v: installerFileName },
   ...(size ? [{ k: "Size", v: size }] : []),
   { k: "Platform", v: "Windows 10 / 11, 64-bit" },
-  { k: "License", v: "MIT · Free" },
+  { k: "Price", v: "Free" },
 ];
 ---
 
@@ -56,13 +55,13 @@ const specs = [
           specs.map((s) => (
             <div class="flex justify-between gap-4 py-2.5">
               <dt class="text-fg-subtle">{s.k}</dt>
-              <dd class="text-right font-mono text-[13px] text-fg" id={s.id}>{s.v}</dd>
+              <dd class="text-right font-mono text-[13px] text-fg">{s.v}</dd>
             </div>
           ))
         }
       </dl>
 
-      <a id="gf-download-btn" href={href} class="btn-primary btn-lg mt-7 w-full" download>
+      <a href={downloadPath} class="btn-primary btn-lg mt-7 w-full">
         <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="M8 2v8m0 0 3.5-3.5M8 10 4.5 6.5M2.5 13.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
         </svg>
@@ -123,7 +122,7 @@ const specs = [
 
   <h2>Automatic updates</h2>
   <p>
-    On launch, the app reads the public <a href="/releases/manifest.json">release manifest</a>. When a newer version is
+    On launch, the app checks for the latest published release. When a newer version is
     published, it offers to download and run the new installer. There's nothing to unzip and no manual reinstall.
   </p>
   {bundledReleaseNotes && (
@@ -142,26 +141,6 @@ const specs = [
 
 <script is:inline>
   (function () {
-    // Keep version and link fresh if the manifest changed after this page was built.
-    fetch("/releases/manifest.json", { cache: "no-store" })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (m) {
-        if (!m || !m.version) return;
-        var v = document.getElementById("gf-ver");
-        if (v) v.textContent = m.version;
-        var d = document.getElementById("gf-date");
-        if (d && /^\d{4}-\d{2}-\d{2}$/.test(m.released || "")) {
-          var parts = m.released.split("-");
-          var mon = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+parts[1] - 1];
-          d.textContent = +parts[2] + " " + mon + " " + parts[0];
-        }
-        var s = document.getElementById("gf-sha");
-        if (s && m.sha256) s.textContent = m.sha256;
-        var b = document.getElementById("gf-download-btn");
-        var p = m.installer_path || m.installer_url;
-        if (b && p) b.setAttribute("href", p);
-      })
-      .catch(function () {});
     document.querySelectorAll("[data-copy]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var el = document.querySelector(btn.getAttribute("data-copy"));

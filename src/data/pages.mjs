@@ -1,6 +1,6 @@
 // Single source of truth for page-level SEO metadata.
 // Used by: page templates (title/description/dates), astro.config.mjs (sitemap lastmod/priority),
-// and scripts/generate-og.mjs (per-page Open Graph images).
+// scripts/generate-assets.mjs (per-page Open Graph images) and scripts/verify-seo-build.mjs.
 //
 // When you materially change a page, bump its `updated` date (YYYY-MM-DD).
 

@@ -37,6 +37,26 @@ const {
 
 const page = getPage(path);
 const crumbs = breadcrumbs ?? [{ label: page.h1 }];
+
+// Give every article <h2> a stable id at build time, so section links work without JavaScript.
+// Same slug rule as the client-side table of contents below.
+const slug = (s: string) =>
+  s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+const text = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, "")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n))
+    .replace(/&(quot|amp|lt|gt);/g, (_, e) => ({ quot: '"', amp: "&", lt: "<", gt: ">" })[e as "quot"]);
+const used = new Set<string>();
+const body = (await Astro.slots.render("default")).replace(
+  /<h2(?![^>]*\sid=)([^>]*)>([\s\S]*?)<\/h2>/g,
+  (_, attrs: string, inner: string) => {
+    let id = slug(text(inner)) || "section";
+    for (let n = 2; used.has(id); n++) id = `${slug(text(inner))}-${n}`;
+    used.add(id);
+    return `<h2 id="${id}"${attrs}>${inner}</h2>`;
+  },
+);
 ---
 
 <BaseLayout {page} {schema} {faqItems} breadcrumbs={crumbs}>
@@ -57,9 +77,7 @@ const crumbs = breadcrumbs ?? [{ label: page.h1 }];
 
     <div class="container-page py-14 sm:py-20">
       <div class:list={["grid gap-12", toc && "lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-16"]}>
-        <article class="prose-doc min-w-0" data-doc>
-          <slot />
-        </article>
+        <article class="prose-doc min-w-0" data-doc set:html={body} />
         {
           toc && (
             <aside class="hidden lg:block" aria-labelledby="toc-heading">

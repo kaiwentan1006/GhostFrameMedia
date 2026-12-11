@@ -1,0 +1,29 @@
+# Rebuild the website whenever a release is published, so the download page and
+# /releases/manifest.json pick up the new version, size and SHA-256 automatically.
+#
+# One-time setup: Render → static site → Settings → Deploy Hook → copy the URL, then
+# GitHub → this repo → Settings → Secrets and variables → Actions → New secret
+#   Name: RENDER_DEPLOY_HOOK_URL   Value: <the deploy hook URL>
+name: Redeploy site on release
+
+on:
+  release:
+    types: [published, edited]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  redeploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::RENDER_DEPLOY_HOOK_URL secret is not set; skipping redeploy."
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null
+          echo "Render deploy triggered."

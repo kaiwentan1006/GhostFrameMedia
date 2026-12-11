@@ -3,6 +3,6 @@ dist
 .astro
 .env
 .DS_Store
-# Installer is ~300 MB: too large for GitHub (100 MB limit). Host it on GitHub Releases / R2 / S3
-# and set PUBLIC_APP_DOWNLOAD_URL (see DEPLOY.md).
+# Installer is ~790 MB (v0.6.1): too large for a git repo (100 MB file limit). It ships as a GitHub Release asset
+# (see DEPLOY.md).
 public/downloads/*.exe

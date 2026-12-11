@@ -25,6 +25,8 @@ The `onrender.com` preview URL will still build sitemaps with `SITE_URL` inside 
 
 After changing `SITE_URL`, trigger **Manual Deploy**. Build runs `verify-seo-build.mjs`: sitemap and `robots.txt` must contain that exact origin.
 
+On Render (or any build with `CI` set) the build **fails** if `SITE_URL` is missing, instead of silently shipping `localhost` canonicals. Make sure PR preview environments inherit it.
+
 Copy `.env.example` → `.env` locally for the same value.
 
 ## Render static site
@@ -38,17 +40,35 @@ Copy `.env.example` → `.env` locally for the same value.
 
 ## Windows installer + auto-update
 
-The installer (~300 MB) is **too large for GitHub** (100 MB file limit), so it is git-ignored and must be hosted outside this repo.
+The installer (~790 MB as of v0.6.1) is **too large for a git repo** (GitHub's 100 MB file limit), so it is git-ignored and must be hosted outside this repo. GitHub Release assets (up to 2 GB each) are fine.
+
+### Releasing a new version (no website edits needed)
 
 1. On a build machine: `scripts\build_desktop_exe.bat` (Inno Setup 6 for the installer).
-2. Upload `GhostFrame-Setup.exe` to a public host — e.g. a GitHub Release on a **public** repo, Cloudflare R2, or S3.
-3. In `public/releases/manifest.json`, set `version`, `released`, `sha256`, and `installer_url` / `download_url` to the hosted file's URL (set `installer_path` to the same URL).
-4. In Render, set **`PUBLIC_APP_DOWNLOAD_URL`** to that URL, commit the manifest, and deploy.
-5. The download page reads the manifest at build time and refreshes version/checksum/link client-side; the desktop app checks the same manifest on launch.
+2. Publish a GitHub Release tagged `v<version>` in `kaiwentan1006/GhostFrameMedia` with `GhostFrame-Setup.exe` attached.
+3. That's it. `.github/workflows/redeploy-on-release.yml` triggers a Render deploy, and the build reads the latest release from the GitHub API: version, date, size and SHA-256 (GitHub computes the digest on upload).
+
+### How it fits together
+
+| Piece | Source |
+|-------|--------|
+| Download buttons | Always `/download/windows/`, a same-site URL. Hovering never shows the installer's real location. |
+| `/download/windows/` | `noindex` hand-off page that starts the download from `releases/latest/download/GhostFrame-Setup.exe`, so it serves the newest installer even before the site rebuilds. `PUBLIC_APP_DOWNLOAD_URL` overrides the target. |
+| Version, date, size, checksum | Latest GitHub Release, read at build time (`src/config/release.ts`). |
+| `/releases/manifest.json` | Generated at build time from the same data (`src/pages/releases/manifest.json.ts`). The desktop app reads it, and also checks the GitHub Release directly. |
+| `src/data/release-fallback.json` | Used only if GitHub can't be reached during a build (the build log says `[release] … from fallback`). `scripts/publish_desktop_release.py` keeps it current. |
+
+### One-time setup
+
+1. Render → static site → **Settings → Deploy Hook**: copy the URL.
+2. GitHub → this repo → **Settings → Secrets and variables → Actions**: add `RENDER_DEPLOY_HOOK_URL` with that URL.
+3. Optional: add a `GITHUB_TOKEN` env var on Render (a fine-grained token with no extra permissions) so the build's API call isn't rate-limited on shared build IPs.
+
+`npm run build` must not reference the installer directly: `verify-seo-build.mjs` fails if any page contains a `releases/download` URL.
 
 ## Content SEO
 
 - **Page metadata lives in one place:** `src/data/pages.mjs` (title, H1, description, `updated` date, OG slug, sitemap priority). The sitemap `lastmod`, page `<head>`, JSON-LD and OG images all read from it. Bump `updated` when you materially change a page.
 - **OG images and icons are PNGs** (social platforms don't render SVG). After adding a page or changing an `ogTitle`, run `npm run assets` and commit `public/og/*.png`.
-- **Build-time checks** (`scripts/verify-seo-build.mjs`, runs when `SITE_URL` is set): every registered page is built, in the sitemap, has a matching canonical, exactly one `<h1>`, a title ≤ 70 chars, a 70–165 char description, JSON-LD, an OG image, and no duplicate titles or descriptions. 404 is `noindex`.
+- **Build-time checks** (`scripts/verify-seo-build.mjs`; required on Render/CI, skipped locally without `SITE_URL`): every registered page is built, in the sitemap, has a matching canonical, exactly one `<h1>`, a title ≤ 70 chars, a 70–165 char description, JSON-LD, an OG image, and no duplicate titles or descriptions. 404 is `noindex`.
 - After deploy, use **one** GSC property matching `SITE_URL`, resubmit `{SITE_URL}/sitemap-index.xml`, and request indexing for `/`, `/download/` and the guides.

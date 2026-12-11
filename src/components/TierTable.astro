@@ -48,7 +48,7 @@ import { tiers } from "@/data/tiers";
   <ul class="grid gap-3 md:hidden" aria-label="GhostFrame tiers">
     {
       tiers.map((t) => (
-        <li class="panel p-5">
+        <li id={`${t.slug}-card`} class="panel scroll-mt-24 p-5">
           <div class="flex items-center justify-between gap-3">
             <h3 class="font-medium text-fg">{t.name}</h3>
             <span class={t.compute === "GPU" ? "badge-gpu" : "badge-cpu"}>{t.compute}</span>
@@ -68,3 +68,18 @@ import { tiers } from "@/data/tiers";
     }
   </ul>
 </div>
+
+<script>
+  // Tier anchors (#cpu-fast …) live on the table rows, which are hidden below `md`.
+  // On small screens, send those hashes to the matching card instead.
+  const toCard = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    const row = document.getElementById(id);
+    const card = document.getElementById(`${id}-card`);
+    if (row && card && row.offsetParent === null) card.scrollIntoView();
+  };
+  window.addEventListener("hashchange", toCard);
+  if (document.readyState === "complete") toCard();
+  else window.addEventListener("load", toCard);
+</script>

@@ -1,0 +1,87 @@
+---
+// Download hand-off: every "Download" button links here (a same-site URL), and this page starts the installer
+// download. The installer's real location never appears as a link, so hovering a button shows only this path.
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import {
+  bundledReleaseVersion,
+  bundledSha256,
+  downloadPath,
+  installerFileName,
+  installerRedirectUrl,
+  installerSizeLabel,
+} from "@/config/release";
+
+const page = {
+  path: downloadPath,
+  title: "Downloading GhostFrame",
+  h1: "Your download is starting",
+  description: "Your GhostFrame for Windows download is starting.",
+  ogTitle: "Download for Windows 10 & 11",
+  og: "download",
+  updated: "2026-12-11",
+  priority: 0,
+  changefreq: "yearly" as const,
+};
+
+// Encoded so the target isn't a readable string in the page; decoded only when the download starts.
+const target = Buffer.from(installerRedirectUrl(), "utf8").toString("base64");
+const size = installerSizeLabel();
+---
+
+<BaseLayout {page} noindex>
+  <Header />
+  <main id="main" class="relative border-b border-ink-700">
+    <div class="bg-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="container-page relative py-20 sm:py-28">
+      <p class="kicker">Download</p>
+      <h1 class="mt-3 text-display-md">Your download is starting</h1>
+      <p class="lede mt-5 max-w-2xl">
+        <code class="font-mono text-fg">{installerFileName}</code> · v{bundledReleaseVersion}{size && ` · ${size}`}. If it
+        doesn't start within a few seconds,
+        <a href={downloadPath} class="link" data-retry>start it again</a>.
+      </p>
+      <noscript>
+        <p class="callout callout-warn mt-6 max-w-2xl">JavaScript is needed to start the download. Please enable it and reload this page.</p>
+      </noscript>
+
+      <div class="mt-12 grid max-w-4xl gap-6 md:grid-cols-2">
+        {
+          bundledSha256 && (
+            <div class="panel p-6">
+              <p class="font-mono text-xs uppercase tracking-[0.08em] text-fg-subtle">SHA-256 checksum</p>
+              <code class="mt-3 block break-all font-mono text-[12.5px] leading-relaxed text-fg">{bundledSha256}</code>
+              <pre class="mt-4 overflow-x-auto rounded-md border border-ink-700 bg-ink-950 px-4 py-3 font-mono text-[12.5px] text-fg"><code>Get-FileHash .\{installerFileName} -Algorithm SHA256</code></pre>
+            </div>
+          )
+        }
+        <div class="panel p-6">
+          <p class="font-mono text-xs uppercase tracking-[0.08em] text-fg-subtle">Next steps</p>
+          <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm text-fg-muted">
+            <li>Compare the checksum with the downloaded file.</li>
+            <li>Run the installer. If SmartScreen prompts, choose <em>More info → Run anyway</em>.</li>
+            <li>Open an image, choose a tier and export.</li>
+          </ol>
+          <p class="mt-5 text-sm">
+            <a href="/download/" class="link">Back to the download page</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script is:inline define:vars={{ target }}>
+  (function () {
+    var url = atob(target);
+    function start() {
+      // The installer is served as an attachment, so the browser downloads it and this page stays open.
+      window.location.href = url;
+    }
+    start();
+    var retry = document.querySelector("[data-retry]");
+    if (retry) retry.addEventListener("click", function (e) { e.preventDefault(); start(); });
+  })();
+</script>

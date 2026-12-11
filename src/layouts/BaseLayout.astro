@@ -11,7 +11,7 @@ import { contact, sameAs } from "@/data/contact";
 import {
   bundledReleaseDate,
   bundledReleaseVersion,
-  installerDownloadHref,
+  downloadPath,
   installerSizeLabel,
 } from "@/config/release";
 
@@ -97,7 +97,7 @@ if (schema === "home" || schema === "software") {
     operatingSystem: "Windows 10, Windows 11 (64-bit)",
     softwareVersion: bundledReleaseVersion,
     ...(bundledReleaseDate ? { datePublished: bundledReleaseDate } : {}),
-    downloadUrl: installerDownloadHref(),
+    downloadUrl: abs(downloadPath),
     ...(size ? { fileSize: size } : {}),
     url: abs("/download/"),
     image: abs("/og/home.png"),
@@ -163,7 +163,7 @@ const ogType = schema === "article" ? "article" : "website";
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={page.description} />
-    <link rel="canonical" href={canonical} />
+    {!noindex && <link rel="canonical" href={canonical} />}
     <meta
       name="robots"
       content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1"}

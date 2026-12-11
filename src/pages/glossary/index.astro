@@ -71,7 +71,7 @@ const terms = [
 >
   <dl class="not-prose divide-y divide-ink-700 border-y border-ink-700">
     {
-      terms.map((t) => (
+      [...terms].sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" })).map((t) => (
         <div id={t.id} class="scroll-mt-24 py-6">
           <dt class="font-medium text-fg">
             <a href={`#${t.id}`} class="hover:text-ghost-300">{t.name}</a>

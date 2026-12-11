@@ -35,7 +35,6 @@ export const footerNav: NavGroup[] = [
     items: [
       { href: "/faq/", label: "FAQ" },
       { href: "/glossary/", label: "Glossary" },
-      { href: "/releases/manifest.json", label: "Release manifest" },
     ],
   },
   {
