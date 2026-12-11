@@ -1,11 +1,11 @@
 {
   "version": "0.6.1",
-  "released": "2026-12-10",
+  "released": "2026-12-11",
   "installer_path": "https://github.com/kaiwentan1006/GhostFrameMedia/releases/download/v0.6.1/GhostFrame-Setup.exe",
   "installer_url": "https://github.com/kaiwentan1006/GhostFrameMedia/releases/download/v0.6.1/GhostFrame-Setup.exe",
   "download_url": "https://github.com/kaiwentan1006/GhostFrameMedia/releases/download/v0.6.1/GhostFrame-Setup.exe",
-  "sha256": "18c4e4e6bebef5261637719957461918853b4bdd8c246a6a161d5fc73a52ffd2",
-  "size_bytes": 821445932,
+  "sha256": "73dabc2603fcc6e2fd0a82455d7d679e5f020ad19c64fda5471aedd63ed66dcd",
+  "size_bytes": 825228097,
   "min_version": "0.5.0",
   "release_notes": ""
 }
