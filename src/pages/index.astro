@@ -10,6 +10,7 @@ import PhaseList from "@/components/PhaseList.astro";
 import FaqList from "@/components/FaqList.astro";
 import CtaBand from "@/components/CtaBand.astro";
 import ContactIcon from "@/components/ContactIcon.astro";
+import TrustpilotWidget from "@/components/TrustpilotWidget.astro";
 import { getPage } from "@/data/pages.mjs";
 import { features } from "@/data/features";
 import { coreFaqs } from "@/data/faqs";
@@ -288,24 +289,8 @@ const guides = [
           <p class="kicker">Reviews</p>
           <h2 id="reviews-heading" class="section-title mt-3">Rated on Trustpilot</h2>
         </div>
-        <div class="panel mt-10 flex flex-col items-start gap-5 p-6 sm:p-8">
-          <span class="flex h-11 w-11 items-center justify-center rounded-md border border-ink-600 bg-ink-900 text-ghost-300">
-            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 2.5 14.6 9h6.9l-5.6 4.1 2.1 6.7L12 15.8 5.9 19.8l2.1-6.7L2.5 9h6.9z"></path>
-            </svg>
-          </span>
-          <p class="max-w-xl text-fg-muted">
-            GhostFrame's Trustpilot profile is new — be one of the first to rate your experience. It helps other
-            researchers decide, and it helps us build the review history here.
-          </p>
-          <a
-            href="https://www.trustpilot.com/review/ghostframe.media"
-            target="_blank"
-            rel="noopener"
-            class="btn-secondary"
-          >
-            Write a review on Trustpilot
-          </a>
+        <div class="panel mt-10 p-6 sm:p-8">
+          <TrustpilotWidget templateId="53aa8807dec7e10d38f59f32" height="150px" class="min-h-[150px]" />
         </div>
       </div>
     </section>
