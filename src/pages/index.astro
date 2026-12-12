@@ -287,10 +287,26 @@ const guides = [
       <div class="container-page">
         <div class="max-w-2xl">
           <p class="kicker">Reviews</p>
-          <h2 id="reviews-heading" class="section-title mt-3">What people say on Trustpilot</h2>
+          <h2 id="reviews-heading" class="section-title mt-3">Rated on Trustpilot</h2>
         </div>
-        <div class="mt-10">
-          <TrustpilotWidget templateId="56278e9abfbbba0bdcd568bc" height="52px" />
+        <div class="panel mt-10 flex flex-col gap-8 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+          <div class="max-w-md">
+            <p class="text-fg-muted">
+              GhostFrame's Trustpilot profile is new — be one of the first to rate your experience. It helps other
+              researchers decide, and it helps us build the review history below.
+            </p>
+            <a
+              href="https://www.trustpilot.com/review/ghostframe.media"
+              target="_blank"
+              rel="noopener"
+              class="btn-secondary mt-5 inline-flex"
+            >
+              Write a review on Trustpilot
+            </a>
+          </div>
+          <div class="min-h-[120px] flex-1 lg:max-w-xl">
+            <TrustpilotWidget templateId="56278e9abfbbba0bdcd568bc" height="52px" />
+          </div>
         </div>
       </div>
     </section>

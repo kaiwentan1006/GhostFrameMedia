@@ -2,7 +2,6 @@
 import { getPage } from "@/data/pages.mjs";
 import { bundledReleaseVersion } from "@/config/release";
 import DetectorViewer from "@/components/DetectorViewer.astro";
-import TrustpilotWidget from "@/components/TrustpilotWidget.astro";
 
 const page = getPage("/");
 // Split the H1 so the second clause can be styled as the "frame" promise.
@@ -60,10 +59,6 @@ const framed = tail?.match(/^(.*?)\s*(the image)$/);
           Download for Windows
         </a>
         <a href="/how-it-works/" class="btn-secondary btn-lg">See how it works</a>
-      </div>
-
-      <div class="mt-5 max-w-[220px]">
-        <TrustpilotWidget templateId="5419b757fa0340045cd0c938" height="25px" />
       </div>
 
       <dl class="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-ink-700 bg-ink-700 sm:grid-cols-4">
