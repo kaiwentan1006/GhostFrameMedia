@@ -27,7 +27,7 @@ export const pages = [
       "Windows toolkit that lowers AI image detector scores and removes invisible watermarks, with six tiers and SSIM-guarded exports. Free download.",
     ogTitle: "AI image detector bypass & watermark research toolkit",
     og: "home",
-    updated: "2026-12-11",
+    updated: "2026-12-12",
     priority: 1.0,
     changefreq: "weekly",
   },
