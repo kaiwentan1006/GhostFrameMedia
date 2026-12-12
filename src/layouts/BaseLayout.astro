@@ -14,6 +14,7 @@ import {
   downloadPath,
   installerSizeLabel,
 } from "@/config/release";
+import { gtmId } from "@/config/analytics";
 
 interface Crumb {
   label: string;
@@ -159,6 +160,11 @@ const ogType = schema === "article" ? "article" : "website";
 <!doctype html>
 <html lang="en" dir="ltr">
   <head>
+    {gtmId && (
+      <script
+        set:html={`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtmId}');`}
+      />
+    )}
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
@@ -200,6 +206,16 @@ const ogType = schema === "article" ? "article" : "website";
     <script type="application/ld+json" set:html={jsonLd} />
   </head>
   <body class="min-h-screen">
+    {gtmId && (
+      <noscript>
+        <iframe
+          src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`}
+          height="0"
+          width="0"
+          style="display:none;visibility:hidden"
+        />
+      </noscript>
+    )}
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-ghost-500 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-ink-950"
