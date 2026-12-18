@@ -11,6 +11,7 @@ appRouter.post(
   "/api/app/ping",
   asyncHandler(async (req, res) => {
     const body = req.body ?? {};
+    const eventId = String(body.eventId ?? "").trim().slice(0, 64) || null;
     const installId = String(body.installId ?? "").slice(0, 64);
     const eventType = EVENT_TYPES.has(body.eventType) ? body.eventType : "activity";
     if (!installId) {
@@ -22,10 +23,11 @@ appRouter.post(
 
     try {
       await db.execute({
-        sql: `INSERT INTO app_events
-                (install_id, event_type, app_version, os_version, cpu_model, gpu_model, ram_gb, ip, country)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        sql: `INSERT OR IGNORE INTO app_events
+                (event_id, install_id, event_type, app_version, os_version, cpu_model, gpu_model, ram_gb, ip, country)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         args: [
+          eventId,
           installId,
           eventType,
           String(body.appVersion ?? "").slice(0, 32) || null,

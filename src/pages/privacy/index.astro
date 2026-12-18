@@ -16,10 +16,11 @@ import PageLayout from "@/layouts/PageLayout.astro";
   <ul>
     <li>
       <strong>Visitor counts.</strong> Each page sends a small visit event to our own API
-      (<code>ghostframe.media.onrender.com</code>). It stores an anonymous random ID kept in your browser's
+      (<code>ghostframe-media.onrender.com</code>). It stores an anonymous random ID kept in your browser's
       <code>localStorage</code> (not a tracking cookie), the page path, the referrer, your IP address,
       an approximate location (country, region, city), your ISP, a best-effort VPN/hosting flag and your
-      user agent. When you start a download, we store the same browser ID, IP address and country.
+      user agent. If a request fails, your browser keeps the event locally for up to 24 hours and retries it.
+      When you start a download, we store the same browser ID, IP address and country.
     </li>
     <li>
       <strong>Google Tag Manager.</strong> The site loads Google Tag Manager, which may set cookies or

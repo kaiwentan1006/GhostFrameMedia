@@ -79,11 +79,23 @@ app.use(appRouter);
 app.use(adminRouter);
 
 app.get("/", (_req, res) => res.redirect("/ghostframemedia-admin"));
+// Fast liveness check for Render health checks and keep-awake pings. It does
+// not touch the database, so a database outage cannot restart-loop the app.
+app.get("/healthz", (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.status(200).send("ok");
+});
 app.get(
-  "/healthz",
+  "/readyz",
   asyncHandler(async (_req, res) => {
-    await db.execute("SELECT 1");
-    res.status(200).send("ok");
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      await db.execute("SELECT 1");
+      res.status(200).send("ok");
+    } catch (err) {
+      console.error("readyz failed:", err);
+      res.status(503).send("unavailable");
+    }
   })
 );
 

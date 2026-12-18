@@ -32,7 +32,7 @@ Output: `dist/`. Without `SITE_URL`, a local build uses `http://localhost:4321` 
 
 ## Visitor analytics
 
-`server/` is the small Express admin API and dashboard (`ghostframe-admin-api`). It receives page/view and download beacons from `BaseLayout.astro` and anonymous install/launch/activity events from the desktop app. It stores them in Turso (or a local SQLite file) and shows them at `https://ghostframe.media.onrender.com/ghostframemedia-admin` while the static site stays on `https://www.ghostframe.media`. Setup and deploy notes: `server/README.md` and `DEPLOY.md`.
+`server/` is the small Express admin API and dashboard (`ghostframe-admin-api`). It receives page/view and download beacons from `BaseLayout.astro` and anonymous install/launch/activity events from the desktop app. It stores them in Turso (or a local SQLite file) and shows them at `https://ghostframe-media.onrender.com/ghostframemedia-admin` while the static site stays on `https://www.ghostframe.media`. Setup and deploy notes: `server/README.md` and `DEPLOY.md`.
 
 ## Where things live
 
@@ -49,7 +49,7 @@ src/
   data/*.ts                    # tiers, features, FAQs, watermark phases, nav, contact
   data/brand.mjs               # logo mark (SVG), shared by header, favicon, icons, OG
   config/release.ts            # latest GitHub Release at build time (version, size, SHA-256); fallback in data/release-fallback.json
-  config/admin-api.ts          # visitor-tracker / admin API origin (PUBLIC_ADMIN_API_URL; default https://ghostframe.media.onrender.com)
+  config/admin-api.ts          # visitor-tracker / admin API origin (PUBLIC_ADMIN_API_URL; default https://ghostframe-media.onrender.com)
   config/analytics.ts          # Google Tag Manager container id (PUBLIC_GTM_ID)
   pages/download/windows/      # download hand-off: buttons link here, never to the installer URL
   pages/releases/manifest.json.ts  # generated manifest for the desktop app's update check

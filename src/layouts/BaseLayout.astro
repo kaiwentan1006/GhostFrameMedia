@@ -214,21 +214,107 @@ const ogType = schema === "article" ? "article" : "website";
   try {
     var ORIGIN = ${JSON.stringify(adminApiOrigin)};
     var KEY = "gf_vid";
+    var QUEUE_KEY = "gf_event_queue_v1";
+    var MAX_QUEUE = 30;
+    var MAX_AGE_MS = 24 * 60 * 60 * 1000;
     var vid = localStorage.getItem(KEY);
     if (!vid) {
       vid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
       localStorage.setItem(KEY, vid);
     }
-    var send = function (path, extra) {
-      var body = JSON.stringify(Object.assign({ visitorId: vid }, extra));
-      if (navigator.sendBeacon) {
-        // text/plain is a simple CORS request (no preflight); the API parses JSON text.
-        navigator.sendBeacon(ORIGIN + path, new Blob([body], { type: "text/plain" }));
-      } else {
-        fetch(ORIGIN + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: body, keepalive: true }).catch(function () {});
+    function newId() {
+      return crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(16).slice(2);
+    }
+    var memoryQueue = [];
+    var storageOk = true;
+    function loadQueue() {
+      if (!storageOk) return memoryQueue;
+      try {
+        var raw = localStorage.getItem(QUEUE_KEY);
+        var parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return memoryQueue;
       }
-    };
+    }
+    function saveQueue(items) {
+      memoryQueue = items;
+      if (!storageOk) return;
+      try {
+        localStorage.setItem(QUEUE_KEY, JSON.stringify(items));
+      } catch (e) {
+        storageOk = false;
+      }
+    }
+    var now = Date.now();
+    var queue = loadQueue().filter(function (item) {
+      return item && item.id && item.path && item.payload && now - item.ts < MAX_AGE_MS;
+    }).slice(-MAX_QUEUE);
+    saveQueue(queue);
+    var flushing = false;
+    var retryTimer = null;
+    var retryMs = 2000;
+    function scheduleRetry() {
+      if (retryTimer) return;
+      var delay = retryMs;
+      retryMs = Math.min(retryMs * 2, 30000);
+      retryTimer = setTimeout(function () {
+        retryTimer = null;
+        flush();
+      }, delay);
+    }
+    function flush() {
+      if (flushing || !queue.length) return;
+      var item = queue[0];
+      flushing = true;
+      var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var timer = controller ? setTimeout(function () { controller.abort(); }, 75000) : null;
+      // text/plain is a simple CORS request (no preflight); the API parses JSON text.
+      var options = {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify(item.payload),
+        keepalive: true,
+        credentials: "omit"
+      };
+      if (controller) options.signal = controller.signal;
+      fetch(ORIGIN + item.path, options).then(function (res) {
+        if (timer) clearTimeout(timer);
+        if (res.ok) {
+          if (queue.length && queue[0].id === item.id) {
+            queue.shift();
+            saveQueue(queue);
+          }
+          retryMs = 2000;
+          flushing = false;
+          if (queue.length) flush();
+          return;
+        }
+        throw new Error("HTTP " + res.status);
+      }).catch(function () {
+        if (timer) clearTimeout(timer);
+        flushing = false;
+        scheduleRetry();
+      });
+    }
+    function send(path, extra) {
+      var item = {
+        id: newId(),
+        path: path,
+        payload: Object.assign({ visitorId: vid }, extra || {}),
+        ts: Date.now()
+      };
+      item.payload.eventId = item.id;
+      queue.push(item);
+      while (queue.length > MAX_QUEUE) queue.shift();
+      saveQueue(queue);
+      flush();
+    }
     window["__gfSend"] = send;
+    window.addEventListener("online", flush);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") flush();
+    });
     send("/api/track", { path: location.pathname, referrer: document.referrer || "" });
   } catch (e) {}
 })();

@@ -8,15 +8,16 @@ export const trackRouter = Router();
 trackRouter.post(
   "/api/track",
   asyncHandler(async (req, res) => {
-    const { visitorId, path, referrer } = req.body ?? {};
+    const { eventId, visitorId, path, referrer } = req.body ?? {};
     const ip = getClientIp(req);
     const geo = await lookupIp(ip);
     try {
       await db.execute({
-        sql: `INSERT INTO visitors
-                (visitor_id, ip, country, region, city, isp, is_proxy, path, referrer, user_agent)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        sql: `INSERT OR IGNORE INTO visitors
+                (event_id, visitor_id, ip, country, region, city, isp, is_proxy, path, referrer, user_agent)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         args: [
+          String(eventId ?? "").trim().slice(0, 64) || null,
           String(visitorId ?? "").slice(0, 64) || null,
           ip || null,
           geo.country,
@@ -39,13 +40,18 @@ trackRouter.post(
 trackRouter.post(
   "/api/download",
   asyncHandler(async (req, res) => {
-    const { visitorId } = req.body ?? {};
+    const { eventId, visitorId } = req.body ?? {};
     const ip = getClientIp(req);
     const geo = await lookupIp(ip);
     try {
       await db.execute({
-        sql: "INSERT INTO downloads (visitor_id, ip, country) VALUES (?, ?, ?)",
-        args: [String(visitorId ?? "").slice(0, 64) || null, ip || null, geo.country],
+        sql: "INSERT OR IGNORE INTO downloads (event_id, visitor_id, ip, country) VALUES (?, ?, ?, ?)",
+        args: [
+          String(eventId ?? "").trim().slice(0, 64) || null,
+          String(visitorId ?? "").slice(0, 64) || null,
+          ip || null,
+          geo.country,
+        ],
       });
     } catch (err) {
       console.error("download insert failed:", err);

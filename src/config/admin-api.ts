@@ -3,5 +3,5 @@
  * tracking beacon at all. For local dev with separate servers, use
  * http://localhost:8787. */
 export const adminApiOrigin = (
-  import.meta.env.PUBLIC_ADMIN_API_URL ?? "https://ghostframe.media.onrender.com"
+  import.meta.env.PUBLIC_ADMIN_API_URL ?? "https://ghostframe-media.onrender.com"
 ).trim();

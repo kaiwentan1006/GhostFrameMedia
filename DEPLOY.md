@@ -42,11 +42,15 @@ Copy `.env.example` → `.env` locally for the same value.
 
 The landing repo also ships `server/` (`ghostframe-admin-api`), a small Express service that stores site visits, download starts and anonymous desktop app events in Turso, and serves the admin dashboard at `/ghostframemedia-admin`.
 
-- **Render web service:** `render.yaml` declares the backend web service `ghostframe.media` (`rootDir: server`, health check `/healthz`). Its address is the Render HTTPS URL `https://ghostframe.media.onrender.com`. No custom domain or DNS record is needed.
+- **Render web service:** `render.yaml` declares the backend web service `ghostframe-media` (`rootDir: server`, health check `/healthz`). Its address is the Render HTTPS URL `https://ghostframe-media.onrender.com`. No custom domain or DNS record is needed.
 - **Env vars on Render:** `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, and `ALLOWED_ORIGIN=https://www.ghostframe.media`.
-- **Landing static site:** `PUBLIC_ADMIN_API_URL=https://ghostframe.media.onrender.com` (already the code default and set in `render.yaml`). Set it to an empty string to ship without site tracking.
-- **First admin account:** open `https://ghostframe.media.onrender.com/ghostframemedia-admin/setup` once.
+- **Landing static site:** `PUBLIC_ADMIN_API_URL=https://ghostframe-media.onrender.com` (already the code default and set in `render.yaml`). Set it to an empty string to ship without site tracking.
+- **First admin account:** open `https://ghostframe-media.onrender.com/ghostframemedia-admin/setup` once.
 - Details: `server/README.md`. Privacy wording: `src/pages/privacy/index.astro`.
+
+### Render Free sleep and keep-awake
+
+Render Free web services spin down after 15 minutes without inbound traffic and take about 50–60 seconds to wake. The backend repo runs `.github/workflows/keep-awake.yml`, which calls `/healthz` every 5 minutes. Keep only one free web service in the workspace: one service awake 24/7 uses up to 744 of the 750 monthly free instance hours. For guaranteed always-on service, upgrade the backend to a paid Render instance. Landing beacons and desktop events retry with a stable event ID, so a cold start does not lose or double-count events. See `server/README.md` for details.
 
 ## Windows installer + auto-update
 

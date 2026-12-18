@@ -67,30 +67,68 @@ For local beacon tests from the Astro dev server (`http://localhost:4321`), set
 1. **Database**: this repo expects a free [Turso](https://turso.tech) database.
    Set `TURSO_DATABASE_URL` (from `turso db show <name> --url`) and
    `TURSO_AUTH_TOKEN` (from `turso db tokens create <name>`).
-2. **Render web service**: `render.yaml` declares the `ghostframe.media` Render
+2. **Render web service**: `render.yaml` declares the `ghostframe-media` Render
    web service (`rootDir: server`, health check `/healthz`). Its address is the
-   Render HTTPS URL `https://ghostframe.media.onrender.com`.
+   Render HTTPS URL `https://ghostframe-media.onrender.com`.
    No custom domain or DNS record is needed. Set on Render:
    - `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` — from step 1.
    - `ALLOWED_ORIGIN` — `https://www.ghostframe.media` (the static site that
      sends the browser beacons). Comma-separate if you add more origins.
 3. **Landing static site**: `PUBLIC_ADMIN_API_URL` defaults to
-   `https://ghostframe.media.onrender.com` (and `render.yaml` sets it). Redeploy
+   `https://ghostframe-media.onrender.com` (and `render.yaml` sets it). Redeploy
    the static site after changing env vars. Set it to an empty string to
    disable site tracking.
 4. Visit
-   `https://ghostframe.media.onrender.com/ghostframemedia-admin/setup` once
+   `https://ghostframe-media.onrender.com/ghostframemedia-admin/setup` once
    to create the admin account (username/password, your choice). The dashboard
    is then at
-   `https://ghostframe.media.onrender.com/ghostframemedia-admin`.
+   `https://ghostframe-media.onrender.com/ghostframemedia-admin`.
 
 The static site stays at `https://www.ghostframe.media`; the admin dashboard
 and API stay on the backend's Render address. No `admin.` subdomain is used.
 
+## Render Free sleep and keeping the API awake
+
+Render Free web services spin down after 15 minutes without inbound traffic.
+The next request wakes the service, which takes about 50–60 seconds. Render
+gives each workspace 750 free instance hours per month; a service kept awake
+24/7 uses up to 744 hours, and Render suspends free web services until the next
+month if the allowance is used up. Free instances are not intended for
+production.
+
+This repo includes `.github/workflows/keep-awake.yml`. It sends a small
+`GET https://ghostframe-media.onrender.com/healthz` every 5 minutes, which keeps
+one free web service awake and reports failed checks in GitHub Actions. Rules
+for this setup:
+
+- Keep only one free web service running in the workspace. Remove old or unused
+  free web services, or their hours can exceed 750 and suspend the backend.
+- Check **Render Dashboard → Billing → Monthly Included Usage** and confirm the
+  hours stay below 750. If you need guaranteed uptime without this limit,
+  upgrade the backend to a paid Render instance and delete or disable the
+  workflow.
+- GitHub can delay scheduled workflows and disables schedules after 60 days
+  without repository activity. If the workflow stops, the API sleeps again. For
+  a monitor that does not depend on repo activity, use an external uptime checker
+  (for example UptimeRobot or Better Stack) on
+  `https://ghostframe-media.onrender.com/healthz` every 5 minutes, and remove
+  the workflow if you do not want duplicate pings.
+
+Sleep does not lose or double-count analytics:
+
+- The landing beacon keeps failed events in browser `localStorage` for up to
+  24 hours and retries them. Every event has a random `eventId`.
+- Desktop app telemetry retries failed sends in the background with the same
+  `eventId`.
+- The database has unique indexes on `event_id`, and routes use
+  `INSERT OR IGNORE`, so a retried event is stored once.
+
 ## Notes
 
-- Render's free web-service tier sleeps after inactivity; the first request
-  after a sleep period is slow (cold start). Fine for low-volume use.
 - The service stores IP addresses and approximate location to show visitor
   counts. This is described on the landing site's `/privacy/` page.
-- `GET /healthz` checks the database connection and returns `ok`.
+- `GET /healthz` is a fast liveness check that returns `ok` without touching the
+  database. It is used by Render health checks and the keep-awake ping.
+- `GET /readyz` checks the database connection and returns `ok` or `503`.
+- Local files such as `local.db` do not survive a Render spin-down or deploy;
+  production data stays in Turso.
