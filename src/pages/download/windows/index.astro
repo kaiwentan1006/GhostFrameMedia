@@ -20,7 +20,7 @@ const page = {
   description: "Your GhostFrame for Windows download is starting.",
   ogTitle: "Download for Windows 10 & 11",
   og: "download",
-  updated: "2026-12-11",
+  updated: "2026-12-18",
   priority: 0,
   changefreq: "yearly" as const,
 };
@@ -78,6 +78,7 @@ const size = installerSizeLabel();
     var url = atob(target);
     function start() {
       // The installer is served as an attachment, so the browser downloads it and this page stays open.
+      if (window["__gfSend"]) window["__gfSend"]("/api/download", {});
       window.location.href = url;
     }
     start();

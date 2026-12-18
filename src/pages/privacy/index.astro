@@ -14,7 +14,22 @@ import PageLayout from "@/layouts/PageLayout.astro";
 >
   <h2>This website</h2>
   <ul>
-    <li>It's a static site. It sets no cookies and uses no analytics or advertising trackers.</li>
+    <li>
+      <strong>Visitor counts.</strong> Each page sends a small visit event to our own API
+      (<code>ghostframe.media.onrender.com</code>). It stores an anonymous random ID kept in your browser's
+      <code>localStorage</code> (not a tracking cookie), the page path, the referrer, your IP address,
+      an approximate location (country, region, city), your ISP, a best-effort VPN/hosting flag and your
+      user agent. When you start a download, we store the same browser ID, IP address and country.
+    </li>
+    <li>
+      <strong>Google Tag Manager.</strong> The site loads Google Tag Manager, which may set cookies or
+      read identifiers for measurement under Google's terms. Set <code>PUBLIC_GTM_ID</code> to an empty
+      string to turn it off.
+    </li>
+    <li>
+      <strong>Our admin dashboard.</strong> The visit and download data is shown only to signed-in
+      GhostFrame admins. We do not sell it.
+    </li>
     <li>Fonts are self-hosted, so loading a page makes no requests to third-party font services.</li>
     <li>Our hosting provider may keep standard server logs (such as IP address, user agent and requested URL) for security and operations.</li>
   </ul>
@@ -22,6 +37,13 @@ import PageLayout from "@/layouts/PageLayout.astro";
   <h2>The desktop app</h2>
   <ul>
     <li><strong>Local processing.</strong> CPU tiers process images on your computer. Images are never sent to us.</li>
+    <li>
+      <strong>Anonymous app events.</strong> On first run the app creates a random install ID. It sends
+      install, launch and activity events with the app version, OS version, CPU model, GPU model, RAM
+      size, IP address and country. It sends no images, file names, prompts or output paths. To turn
+      this off, set the environment variable <code>GHOSTFRAME_NO_TELEMETRY=1</code> before starting the
+      app.
+    </li>
     <li><strong>Optional online detectors.</strong> If you configure a third-party detector API (for example by setting a <code>TRUTHSCAN_API_KEY</code>), the images you score with it are uploaded to that provider under its own terms. Without such a key, no images leave your machine.</li>
     <li><strong>Model downloads.</strong> Detector and model weights may be downloaded on first use from public hosts such as Hugging Face. These are ordinary file downloads and send no images.</li>
     <li><strong>Update check.</strong> On launch, the app requests a small public release file from this site and from GitHub, where installers are hosted, to see whether a newer version exists. That request is an ordinary web request and contains no images or personal files.</li>

@@ -180,10 +180,10 @@ export const pages = [
     title: "Privacy",
     h1: "Privacy",
     description:
-      "How the GhostFrame website and desktop app handle data: no cookies or analytics on this site, local processing, and a version check on app launch.",
+      "How the GhostFrame website and desktop app handle visitor counts, anonymous app events, local image processing and update checks.",
     ogTitle: "Privacy",
     og: "privacy",
-    updated: "2026-12-10",
+    updated: "2026-12-18",
     priority: 0.3,
     changefreq: "yearly",
   },

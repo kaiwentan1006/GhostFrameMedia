@@ -5,6 +5,31 @@ staticSites:
     pullRequestPreviewsEnabled: true
     envVars:
       - key: SITE_URL
-        sync: false
+        value: "https://www.ghostframe.media"
       - key: NODE_VERSION
         value: "20"
+      - key: PUBLIC_ADMIN_API_URL
+        value: "https://ghostframe.media.onrender.com"
+
+# Admin dashboard + visitor/app-telemetry API. Uses the backend's own Render
+# HTTPS URL (https://ghostframe.media.onrender.com); no custom domain is needed.
+# See server/README.md for setup and the Turso database env vars.
+services:
+  - type: web
+    name: ghostframe.media
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production
+      - key: ALLOWED_ORIGIN
+        value: "https://www.ghostframe.media"
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false

@@ -38,6 +38,16 @@ Copy `.env.example` → `.env` locally for the same value.
 | Publish | `dist` |
 | `NODE_VERSION` | `20` |
 
+## Visitor analytics + admin dashboard
+
+The landing repo also ships `server/` (`ghostframe-admin-api`), a small Express service that stores site visits, download starts and anonymous desktop app events in Turso, and serves the admin dashboard at `/ghostframemedia-admin`.
+
+- **Render web service:** `render.yaml` declares the backend web service `ghostframe.media` (`rootDir: server`, health check `/healthz`). Its address is the Render HTTPS URL `https://ghostframe.media.onrender.com`. No custom domain or DNS record is needed.
+- **Env vars on Render:** `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, and `ALLOWED_ORIGIN=https://www.ghostframe.media`.
+- **Landing static site:** `PUBLIC_ADMIN_API_URL=https://ghostframe.media.onrender.com` (already the code default and set in `render.yaml`). Set it to an empty string to ship without site tracking.
+- **First admin account:** open `https://ghostframe.media.onrender.com/ghostframemedia-admin/setup` once.
+- Details: `server/README.md`. Privacy wording: `src/pages/privacy/index.astro`.
+
 ## Windows installer + auto-update
 
 The installer (~790 MB as of v0.6.1) is **too large for a git repo** (GitHub's 100 MB file limit), so it is git-ignored and must be hosted outside this repo. GitHub Release assets (up to 2 GB each) are fine.
