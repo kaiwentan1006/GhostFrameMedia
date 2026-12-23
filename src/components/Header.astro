@@ -1,9 +1,11 @@
 ---
 import { primaryNav } from "@/data/nav";
 import Logo from "@/components/Logo.astro";
+import { adminApiOrigin } from "@/config/admin-api";
 
 const pathname = Astro.url.pathname;
 const isActive = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href));
+const accountApiOrigin = adminApiOrigin.replace(/\/$/, "");
 ---
 
 <header
@@ -38,8 +40,13 @@ const isActive = (href: string) => pathname === href || (href !== "/" && pathnam
     </nav>
 
     <div class="flex items-center gap-2">
-      <a href="/account/" class="btn-secondary hidden h-9 px-3 text-xs sm:inline-flex">
-        Sign in / sign up
+      <a
+        href="/account/"
+        class="btn-secondary hidden h-9 px-3 text-xs sm:inline-flex"
+        data-account-nav
+        aria-label="Sign in or open your account"
+      >
+        <span data-account-nav-label>Sign in / sign up</span>
       </a>
       <a href="/download/" class="btn-primary hidden h-9 px-4 sm:inline-flex">
         Download
@@ -80,7 +87,12 @@ const isActive = (href: string) => pathname === href || (href !== "/" && pathnam
         ))
       }
       <li>
-        <a href="/account/" class="btn-secondary btn-lg my-2 w-full">Sign in or create account</a>
+        <a
+          href="/account/"
+          class="btn-secondary btn-lg my-2 w-full"
+          data-account-nav
+          aria-label="Sign in or open your account"
+        ><span data-account-nav-label>Sign in or create account</span></a>
       </li>
       <li class="pb-2 pt-4">
         <a href="/download/" class="btn-primary btn-lg w-full">Download for Windows</a>
@@ -89,11 +101,49 @@ const isActive = (href: string) => pathname === href || (href !== "/" && pathnam
   </nav>
 </header>
 
-<script>
+<script define:vars={{ accountApiOrigin }}>
+  const accountTokenKey = "gf_account_token";
+  const accountNavLinks = Array.from(document.querySelectorAll("[data-account-nav]"));
+  const accountApiBase = String(accountApiOrigin || "").replace(/\/$/, "");
+
+  function setAccountNav(signedIn) {
+    accountNavLinks.forEach((link) => {
+      const label = link.querySelector("[data-account-nav-label]");
+      if (label) label.textContent = signedIn ? "Account" : link.closest("nav") ? "Sign in or create account" : "Sign in / sign up";
+      link.setAttribute("aria-label", signedIn ? "Open your GhostFrame account" : "Sign in or create an account");
+    });
+  }
+
+  async function refreshAccountNav() {
+    const token = localStorage.getItem(accountTokenKey);
+    setAccountNav(Boolean(token));
+    if (!token || !accountApiBase) return;
+    try {
+      const response = await fetch(accountApiBase + "/api/account/profile", {
+        headers: { Accept: "application/json", Authorization: "Bearer " + token },
+        cache: "no-store",
+      });
+      if (response.status === 401 && localStorage.getItem(accountTokenKey) === token) {
+        localStorage.removeItem(accountTokenKey);
+        setAccountNav(false);
+      } else if (response.ok && localStorage.getItem(accountTokenKey) === token) {
+        setAccountNav(true);
+      }
+    } catch {
+      // Keep the cached signed-in label while offline; the account page will show connection status.
+    }
+  }
+
+  window.addEventListener("storage", (event) => {
+    if (event.key === accountTokenKey || event.key === null) void refreshAccountNav();
+  });
+  window.addEventListener("ghostframe:account-session-changed", () => void refreshAccountNav());
+  void refreshAccountNav();
+
   const btn = document.getElementById("menu-btn");
   const panel = document.getElementById("mobile-nav");
   if (btn && panel) {
-    const set = (open: boolean) => {
+    const set = (open) => {
       panel.classList.toggle("hidden", !open);
       btn.setAttribute("aria-expanded", String(open));
       btn.querySelector(".menu-open")?.classList.toggle("hidden", open);

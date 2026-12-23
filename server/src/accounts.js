@@ -243,6 +243,10 @@ export async function deleteSession(rawToken) {
   await run("DELETE FROM account_sessions WHERE token_hash = ?", [hashToken(rawToken)]);
 }
 
+export async function deleteAllSessions(userId) {
+  await run("DELETE FROM account_sessions WHERE user_id = ?", [String(userId)]);
+}
+
 // ----------------------------------------------------------- login codes
 
 export async function createLoginCode(userId) {

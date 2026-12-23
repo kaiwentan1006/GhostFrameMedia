@@ -84,7 +84,9 @@ not a reachable callback for the provider; sandbox tests need a public API URL.
 - `GET /api/auth/callback/:provider` — completes sign-in.
 - `POST /api/auth/exchange {code}` → `{token, expiresAt, profile}`.
 - `POST /api/auth/logout` (Bearer token).
+- `POST /api/auth/logout-all` (Bearer token) → revokes every GhostFrame web and desktop session for that account.
 - `POST /api/account/device/start {deviceId, components, appVersion}`.
+- `POST /api/account/device/approve {code}` (Bearer token) → approves a desktop request from an already signed-in web account.
 - `POST /api/account/device/poll {code, deviceId}`.
 - `GET /api/account/profile` → profile with plan, usage, referrals, team, credit balance and auto-renew state.
 - `POST /api/billing/topups {amountCents, currency}` (Bearer token) → creates a unique hosted invoice.
@@ -101,6 +103,7 @@ not a reachable callback for the provider; sandbox tests need a public API URL.
 
 - Only a Google email explicitly marked verified can link provider accounts.
 - A desktop device hash can be bound to one account only.
+- A signed-in web session can approve a desktop request without repeating Google authentication; the user must still confirm the one-time device code.
 - Free: 30 generations/month, GPU Fast and legacy CPU modes. Premium ($14.99/month): 5/day and 150/month, GPU Normal and regeneration. Max ($99.99/month): unlimited, every mode and up to 5 team seats.
 - Team access is granted when Max is purchased with account credit. Removing a member or ending the owner's active Max term ends shared access.
 - A referral is recorded at sign-up. The invitee's first confirmed top-up completes it and grants the referrer one 50% plan-purchase discount. Credit changes, top-ups, purchases and renewals are recorded in the append-only credit ledger.

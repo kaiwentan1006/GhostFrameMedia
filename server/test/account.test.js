@@ -217,6 +217,46 @@ test("device sign-in binds one device to one account and rejects a second accoun
   assert.equal(stillPending.data.status, "pending");
 });
 
+test("an existing web session can approve a desktop request without another Google login", async () => {
+  const account = await login({ sub: "session-approve", email: "session-approve@example.com" });
+  const identity = "c".repeat(64);
+  const start = await api("/api/account/device/start", null, {
+    method: "POST",
+    body: { deviceId: identity, components: deviceComponents, appVersion: "0.6.2" },
+  });
+  assert.equal(start.status, 200);
+
+  const unauthorized = await api("/api/account/device/approve", null, {
+    method: "POST",
+    body: { code: start.data.code },
+  });
+  assert.equal(unauthorized.status, 401);
+
+  const approved = await api("/api/account/device/approve", account.token, {
+    method: "POST",
+    body: { code: start.data.code },
+  });
+  assert.equal(approved.status, 200);
+  assert.equal(approved.data.approved, true);
+
+  const poll = await api("/api/account/device/poll", null, {
+    method: "POST",
+    body: { code: start.data.code, deviceId: identity },
+  });
+  assert.equal(poll.status, 200);
+  assert.equal(poll.data.status, "approved");
+  assert.equal(poll.data.profile.user.id, account.profile.user.id);
+});
+
+test("sign out everywhere revokes every web session for the account", async () => {
+  const first = await login({ sub: "revoke-sessions", email: "revoke@example.com" });
+  const second = await login({ sub: "revoke-sessions", email: "revoke@example.com" });
+  const revoked = await api("/api/auth/logout-all", first.token, { method: "POST", body: {} });
+  assert.equal(revoked.status, 200);
+  assert.equal((await api("/api/account/profile", first.token)).status, 401);
+  assert.equal((await api("/api/account/profile", second.token)).status, 401);
+});
+
 test("device start validates the combined identity and component hashes", async () => {
   const res = await api("/api/account/device/start", null, {
     method: "POST",

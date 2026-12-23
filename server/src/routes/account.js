@@ -16,6 +16,7 @@ import {
   createLoginCode,
   createSession,
   createTeamInvite,
+  deleteAllSessions,
   deleteSession,
   exchangeLoginCode,
   findOrCreateUserForOAuth,
@@ -48,7 +49,8 @@ const bearer = (req) => {
 export function accountRouter({ oauth = defaultOAuth } = {}) {
   const router = Router();
 
-  const requireAuth = asyncHandler(async (req, _res, next) => {
+  const requireAuth = asyncHandler(async (req, res, next) => {
+    res.setHeader("Cache-Control", "no-store");
     const token = bearer(req);
     const found = token ? await getSession(token) : null;
     if (!found) {
@@ -164,6 +166,7 @@ export function accountRouter({ oauth = defaultOAuth } = {}) {
   router.post(
     "/api/auth/exchange",
     asyncHandler(async (req, res) => {
+      res.setHeader("Cache-Control", "no-store");
       const code = String(req.body?.code || "");
       if (!code) throw new AccountError("invalid_code", 400, "A sign-in code is required.");
       const result = await exchangeLoginCode(code);
@@ -176,6 +179,15 @@ export function accountRouter({ oauth = defaultOAuth } = {}) {
     requireAuth,
     asyncHandler(async (req, res) => {
       await deleteSession(req.accountToken);
+      res.json({ ok: true });
+    })
+  );
+
+  router.post(
+    "/api/auth/logout-all",
+    requireAuth,
+    asyncHandler(async (req, res) => {
+      await deleteAllSessions(req.accountUser.id);
       res.json({ ok: true });
     })
   );
@@ -198,9 +210,19 @@ export function accountRouter({ oauth = defaultOAuth } = {}) {
   router.post(
     "/api/account/device/poll",
     asyncHandler(async (req, res) => {
+      res.setHeader("Cache-Control", "no-store");
       const body = req.body ?? {};
       const result = await pollDeviceRequest({ code: body.code, deviceId: body.deviceId });
       res.json(result);
+    })
+  );
+
+  router.post(
+    "/api/account/device/approve",
+    requireAuth,
+    asyncHandler(async (req, res) => {
+      const result = await approveDeviceRequest(req.body?.code, req.accountUser.id);
+      res.json({ approved: true, expiresAt: result.expires_at });
     })
   );
 
