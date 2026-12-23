@@ -64,12 +64,17 @@ destinations there. Use the existing business wallets:
 - BTC (Bitcoin): `bc1qdkwcl562vq3y47633d9qadhq5tmz20fa9x7xe9`
 
 Set the provider's API key, IPN secret, account email and account password in
-the corresponding `NOWPAYMENTS_*` Render secrets. Set the NOWPayments IPN
-callback to `https://www.account.ghostframe.media/api/billing/crypto/ipn`.
-The account credentials are
+the corresponding `NOWPAYMENTS_*` Render secrets. Keep `NOWPAYMENTS_IPN_SECRET`
+equal to the IPN secret configured in NOWPayments. The account credentials are
 used only on the server to obtain the short-lived token required for payment
-history checks. The callback URL is
-`${PUBLIC_API_URL}/api/billing/crypto/ipn`; it accepts signed JSON only. Never
+history checks.
+
+GhostFrame supplies `ipn_callback_url` when it creates each invoice, using
+`${PUBLIC_API_URL}/api/billing/crypto/ipn`. With the production API origin this
+is `https://www.account.ghostframe.media/api/billing/crypto/ipn`; there is no
+separate callback URL to configure in the NOWPayments dashboard. New invoices
+use the current `PUBLIC_API_URL`; invoices created earlier keep the callback
+URL sent when they were created. The endpoint accepts signed JSON only. Never
 put either secret in the static site or browser code.
 
 The provider's public API documentation describes IPNs as POST requests with a
