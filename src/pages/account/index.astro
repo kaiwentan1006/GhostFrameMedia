@@ -8,7 +8,7 @@ const page = {
   path: "/account/",
   title: "Your GhostFrame account",
   h1: "Your GhostFrame account",
-  description: "Sign in with Google, X or Facebook to manage your GhostFrame plan, generations, referrals and team.",
+  description: "Sign in with Google to manage your GhostFrame plan, generations, referrals and team.",
   ogTitle: "Your GhostFrame account",
   og: "home",
   updated: "2026-12-22",
@@ -28,7 +28,7 @@ const apiOrigin = adminApiOrigin || "http://localhost:8787";
       <p class="kicker">Account</p>
       <h1 class="mt-3 max-w-3xl text-display-md">Your GhostFrame account</h1>
       <p class="lede mt-5 max-w-2xl">
-        Sign in with Google, X or Facebook. One account per person: your PC links to the first account that signs in on
+        Sign in with Google. One account per person: your PC links to the account that signs in on
         it, and your plan covers generations, regeneration and team seats.
       </p>
       <div id="gf-account" class="mt-10 max-w-4xl" data-api={apiOrigin}>
@@ -63,16 +63,6 @@ const apiOrigin = adminApiOrigin || "http://localhost:8787";
         id: "google",
         label: "Continue with Google",
         icon: '<svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 10.2v3.9h5.5c-.24 1.4-1.7 4.1-5.5 4.1a6.2 6.2 0 1 1 0-12.4c1.8 0 3 .8 3.7 1.5l2.5-2.4C16.6 3.4 14.5 2.5 12 2.5a9.5 9.5 0 1 0 0 19c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.5H12Z"/></svg>',
-      },
-      {
-        id: "x",
-        label: "Continue with X",
-        icon: '<svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.8L22 21h-6.3l-4.9-6.4L5.2 21H2.1l7.3-8.3L2 3h6.4l4.4 5.9L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg>',
-      },
-      {
-        id: "facebook",
-        label: "Continue with Facebook",
-        icon: '<svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.4h2.5l.4-2.9h-2.9V8.8c0-.8.2-1.4 1.4-1.4h1.6V4.8c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.1H7.8v2.9h2.5V21h3.2Z"/></svg>',
       },
     ];
 
@@ -248,7 +238,7 @@ const apiOrigin = adminApiOrigin || "http://localhost:8787";
             (ref
               ? '<p class="mt-5 text-sm text-ghost-300">You arrived through a friend\u2019s link. After your first crypto top-up is confirmed, your friend automatically receives a 50% discount on one plan purchase.</p>'
               : "") +
-            '<p class="mt-5 text-xs leading-relaxed text-fg-subtle">One account per person: a verified email connects Google, X and Facebook to the same account, and the desktop app links this PC to one account only. <a class="underline underline-offset-2 hover:text-fg-muted" href="/privacy/">How account data is used</a>.</p>',
+            '<p class="mt-5 text-xs leading-relaxed text-fg-subtle">One account per person: your verified Google email identifies your account, and the desktop app links this PC to one account only. <a class="underline underline-offset-2 hover:text-fg-muted" href="/privacy/">How account data is used</a>.</p>',
         );
     }
 
@@ -258,7 +248,7 @@ const apiOrigin = adminApiOrigin || "http://localhost:8787";
         panel(
           '<p class="kicker">Desktop sign-in</p>' +
             '<h2 class="mt-2 text-xl font-semibold tracking-tight text-fg">Approve this PC</h2>' +
-            '<p class="mt-2 text-sm leading-relaxed text-fg-muted">The GhostFrame desktop app is waiting for this PC to sign in. Choose your provider below. The same account is linked to this PC from now on.</p>' +
+            '<p class="mt-2 text-sm leading-relaxed text-fg-muted">The GhostFrame desktop app is waiting for this PC to sign in. Continue with Google below. The same account is linked to this PC from now on.</p>' +
             '<p class="mt-4 inline-flex items-center gap-2 rounded-md border border-ink-700 bg-ink-950 px-3 py-2 font-mono text-sm tracking-[0.2em] text-fg">' +
             esc(String(state.deviceCode || "").replace(/^(.{4})/, "$1-")) +
             "</p>" +

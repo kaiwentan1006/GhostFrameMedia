@@ -1,16 +1,15 @@
 /**
- * OAuth 2.0 sign-in with Google, X (Twitter) and Facebook.
+ * OAuth 2.0 sign-in with Google.
  *
- * Only three providers are supported. Redirect URIs are
- *   ${PUBLIC_API_URL}/api/auth/callback/{google|x|facebook}
- * and each provider's client id/secret comes from the environment.
+ * The redirect URI is ${PUBLIC_API_URL}/api/auth/callback/google.
+ * The client id and secret come from the environment.
  */
 
 import crypto from "node:crypto";
 import { apiBaseUrl } from "./config.js";
 
-export const PROVIDERS = Object.freeze(["google", "x", "facebook"]);
-const PROVIDER_LABEL = { google: "Google", x: "X", facebook: "Facebook" };
+export const PROVIDERS = Object.freeze(["google"]);
+const PROVIDER_LABEL = { google: "Google" };
 
 export class OAuthError extends Error {
   constructor(code, message) {
@@ -21,7 +20,6 @@ export class OAuthError extends Error {
 
 export function normalizeProvider(raw) {
   const value = String(raw ?? "").trim().toLowerCase();
-  if (value === "twitter" || value === "twitter/x") return "x";
   return PROVIDERS.includes(value) ? value : null;
 }
 
@@ -98,92 +96,12 @@ async function googleProfile(code, redirectUri, codeVerifier, fetchImpl) {
   };
 }
 
-async function xProfile(code, redirectUri, codeVerifier, fetchImpl) {
-  const { clientId, clientSecret } = credentials("x");
-  const basic = Buffer.from(
-    `${encodeURIComponent(clientId)}:${encodeURIComponent(clientSecret)}`
-  ).toString("base64");
-  const tokenRes = await fetchImpl("https://api.x.com/2/oauth2/token", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      Authorization: `Basic ${basic}`,
-    },
-    body: new URLSearchParams({
-      code,
-      grant_type: "authorization_code",
-      redirect_uri: redirectUri,
-      code_verifier: codeVerifier,
-      client_id: clientId,
-    }),
-  });
-  const token = await readJson(tokenRes, "x");
-  const meRes = await fetchImpl(
-    "https://api.x.com/2/users/me?user.fields=profile_image_url,email",
-    { headers: { Authorization: `Bearer ${token.access_token}` } }
-  );
-  const me = await readJson(meRes, "x");
-  const u = me.data || {};
-  if (!u.id) throw new OAuthError("provider_error", "X did not return an account id.");
-  return {
-    providerUserId: String(u.id),
-    // X's users.email scope returns an email when available; it is optional.
-    email: u.email || null,
-    emailVerified: false,
-    name: u.name || u.username || null,
-    avatarUrl: u.profile_image_url || null,
-  };
-}
-
-async function facebookProfile(code, redirectUri, _codeVerifier, fetchImpl) {
-  const { clientId, clientSecret } = credentials("facebook");
-  const query = new URLSearchParams({
-    client_id: clientId,
-    redirect_uri: redirectUri,
-    client_secret: clientSecret,
-    code,
-  });
-  const tokenRes = await fetchImpl(`https://graph.facebook.com/v21.0/oauth/access_token?${query}`);
-  const token = await readJson(tokenRes, "facebook");
-  const userQuery = new URLSearchParams({
-    fields: "id,name,email,picture.type(large)",
-    access_token: token.access_token,
-  });
-  const meRes = await fetchImpl(`https://graph.facebook.com/v21.0/me?${userQuery}`);
-  const me = await readJson(meRes, "facebook");
-  if (!me.id) throw new OAuthError("provider_error", "Facebook did not return an account id.");
-  if (!me.email) {
-    throw new OAuthError("email_unavailable", "Facebook did not return an email address. Check the email permission or use another sign-in provider.");
-  }
-  return {
-    providerUserId: String(me.id),
-    email: me.email,
-    // Facebook Login's email field does not expose a separate verified flag.
-    // Do not treat its presence alone as proof of verification.
-    emailVerified: false,
-    name: me.name || null,
-    avatarUrl: me.picture?.data?.url || null,
-  };
-}
-
 const SIGN_IN = {
   google: {
     authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth",
     scope: "openid email profile",
     pkce: true,
     profile: googleProfile,
-  },
-  x: {
-    authorizeUrl: "https://x.com/i/oauth2/authorize",
-    scope: "users.read users.email",
-    pkce: true,
-    profile: xProfile,
-  },
-  facebook: {
-    authorizeUrl: "https://www.facebook.com/v21.0/dialog/oauth",
-    scope: "email,public_profile",
-    pkce: false,
-    profile: facebookProfile,
   },
 };
 

@@ -30,11 +30,7 @@ await initSchema();
 // ----------------------------------------------------------------- fixtures
 
 const fakeOAuth = {
-  providers: () => [
-    { id: "google", label: "Google", configured: true },
-    { id: "x", label: "X", configured: true },
-    { id: "facebook", label: "Facebook", configured: true },
-  ],
+  providers: () => [{ id: "google", label: "Google", configured: true }],
   isConfigured: () => true,
   normalizeProvider: defaultOAuth.normalizeProvider,
   pkcePair: () => ({ verifier: "verifier", challenge: "challenge" }),
@@ -135,7 +131,7 @@ test("plan catalog matches the product tiers", () => {
   assert.equal(minimumPlanForMode("gpu_slow"), "max");
 });
 
-test("web sign-in creates one account and links providers by verified email", async () => {
+test("web sign-in creates one account and reuses the verified Google identity", async () => {
   const alice = await login({ sub: "alice-sub", email: "alice@example.com" });
   assert.ok(alice.token);
   assert.equal(alice.profile.plan.id, "free");
@@ -147,10 +143,9 @@ test("web sign-in creates one account and links providers by verified email", as
   // Same provider account again -> same user.
   const again = await login({ sub: "alice-sub", email: "alice@example.com" });
   assert.equal(again.profile.user.id, alice.profile.user.id);
-
-  // Different provider, same verified email -> still one account.
-  const viaX = await login({ provider: "x", sub: "alice-x", email: "ALICE@example.com" });
-  assert.equal(viaX.profile.user.id, alice.profile.user.id);
+  assert.deepEqual(defaultOAuth.providers().map((provider) => provider.id), ["google"]);
+  assert.equal(defaultOAuth.normalizeProvider("x"), null);
+  assert.equal(defaultOAuth.normalizeProvider("facebook"), null);
 });
 
 test("profile requires a valid bearer token", async () => {

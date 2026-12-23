@@ -24,8 +24,8 @@ site stays a static Astro build.
 2. Keep `ALLOWED_ORIGIN=https://www.ghostframe.media`.
 3. Set `SITE_URL=https://www.ghostframe.media` and
    `PUBLIC_API_URL=https://ghostframe-media.onrender.com`.
-4. Set provider credentials as described below. Without them, those sign-in
-   buttons stay disabled.
+4. Set the Google OAuth credentials as described below. Without them, Google
+   sign-in stays disabled.
 5. Set `PUBLIC_ADMIN_API_URL=https://ghostframe-media.onrender.com` on the
    landing static site.
 
@@ -44,8 +44,6 @@ renew automatically from it.
 | `SITE_URL` | Landing origin: `https://www.ghostframe.media`. |
 | `PUBLIC_API_URL` | API origin: `https://ghostframe-media.onrender.com`. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth client. Callback: `${PUBLIC_API_URL}/api/auth/callback/google`. |
-| `X_CLIENT_ID`, `X_CLIENT_SECRET` | X OAuth 2.0 confidential client. Callback: `${PUBLIC_API_URL}/api/auth/callback/x`. Request `users.read users.email`; email can still be absent. |
-| `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET` | Facebook Login app. Callback: `${PUBLIC_API_URL}/api/auth/callback/facebook`. Request `email,public_profile`; email can be absent and Facebook does not return a separate verified-email flag here. |
 | `NOWPAYMENTS_ENVIRONMENT` | `sandbox` or `production`; defaults to `production`. The local `.env.example` selects sandbox. |
 | `NOWPAYMENTS_API_KEY` | API key used to create hosted BTC, ETH and SOL invoices. |
 | `NOWPAYMENTS_IPN_SECRET` | Secret used to verify signed payment notifications. |
@@ -82,7 +80,7 @@ not a reachable callback for the provider; sandbox tests need a public API URL.
 ### Endpoints
 
 - `GET /api/auth/providers` — configured sign-in providers.
-- `GET /api/auth/start?provider=google|x|facebook&flow=web|device&device=CODE&ref=CODE` — starts OAuth.
+- `GET /api/auth/start?provider=google&flow=web|device&device=CODE&ref=CODE` — starts Google OAuth.
 - `GET /api/auth/callback/:provider` — completes sign-in.
 - `POST /api/auth/exchange {code}` → `{token, expiresAt, profile}`.
 - `POST /api/auth/logout` (Bearer token).
@@ -101,7 +99,7 @@ not a reachable callback for the provider; sandbox tests need a public API URL.
 
 ### Rules
 
-- Only a provider email explicitly marked verified can link provider accounts. Google returns that flag. X email is optional and not treated as verified here. Facebook email is optional and has no verified flag in this flow, so neither is used for email-based linking.
+- Only a Google email explicitly marked verified can link provider accounts.
 - A desktop device hash can be bound to one account only.
 - Free: 30 generations/month, GPU Fast and legacy CPU modes. Premium ($14.99/month): 5/day and 150/month, GPU Normal and regeneration. Max ($99.99/month): unlimited, every mode and up to 5 team seats.
 - Team access is granted when Max is purchased with account credit. Removing a member or ending the owner's active Max term ends shared access.
@@ -109,11 +107,9 @@ not a reachable callback for the provider; sandbox tests need a public API URL.
 - Auto-renew is enabled when a paid plan is purchased. A background worker checks due plans every minute and debits the matching monthly price from account credit. If funds are insufficient, the plan expires and auto-renew turns off.
 - `npm test` runs the focused server tests.
 
-### OAuth scopes
+### Google OAuth scope
 
-- Google: `openid email profile`; Google provides `email_verified`.
-- X: `users.read users.email`; the profile request asks for `email`. X can return no email, and this response does not prove that email is verified. X sign-in is not used to link accounts by email.
-- Facebook: `email,public_profile`; users can decline permissions and Facebook may omit email. The Graph API response used here has no separate verified-email flag. Do not treat an email field alone as verified.
+Google requests `openid email profile` and provides the `email_verified` flag.
 
 For local OAuth testing, use callback URLs under `http://localhost:8787`, and
 set `SITE_URL=http://localhost:4321`, `PUBLIC_API_URL=http://localhost:8787`,
