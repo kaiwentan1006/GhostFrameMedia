@@ -23,7 +23,7 @@ const { initSchema } = await import("../src/db.js");
 const accounts = await import("../src/accounts.js");
 const { createApp } = await import("../src/app.js");
 const { defaultOAuth } = await import("../src/oauth.js");
-const { siteUrl } = await import("../src/config.js");
+const { apiBaseUrl, siteUrl } = await import("../src/config.js");
 const { PLANS, normalizeMode, minimumPlanForMode } = await import("../src/plans.js");
 
 await initSchema();
@@ -139,6 +139,17 @@ test("apex landing configuration is normalized to the canonical www origin", () 
     assert.equal(siteUrl(), "https://www.ghostframe.media");
   } finally {
     process.env.SITE_URL = previousSiteUrl;
+  }
+});
+
+test("API default uses the custom account domain", () => {
+  const previousApiUrl = process.env.PUBLIC_API_URL;
+  delete process.env.PUBLIC_API_URL;
+  try {
+    assert.equal(apiBaseUrl(), "https://www.account.ghostframe.media");
+  } finally {
+    if (previousApiUrl === undefined) delete process.env.PUBLIC_API_URL;
+    else process.env.PUBLIC_API_URL = previousApiUrl;
   }
 });
 

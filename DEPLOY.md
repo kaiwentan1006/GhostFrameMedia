@@ -42,10 +42,10 @@ Copy `.env.example` → `.env` locally for the same value.
 
 The landing repo also ships `server/` (`ghostframe-admin-api`), a small Express service that stores site visits, download starts and anonymous desktop app events in Turso, and serves the admin dashboard at `/ghostframemedia-admin`.
 
-- **Render web service:** `render.yaml` declares the backend web service `ghostframe-media` (`rootDir: server`, health check `/healthz`). Its address is the Render HTTPS URL `https://ghostframe-media.onrender.com`. No custom domain or DNS record is needed.
+- **Render web service:** `render.yaml` declares the backend web service `ghostframe-media` (`rootDir: server`, health check `/healthz`). Its public API origin is `https://www.account.ghostframe.media`; configure that custom domain on the Render web service.
 - **Env vars on Render:** `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, and `ALLOWED_ORIGIN=https://www.ghostframe.media`.
-- **Landing static site:** `PUBLIC_ADMIN_API_URL=https://ghostframe-media.onrender.com` (already the code default and set in `render.yaml`). Set it to an empty string to ship without site tracking.
-- **First admin account:** open `https://ghostframe-media.onrender.com/ghostframemedia-admin/setup` once.
+- **Landing static site:** `PUBLIC_ADMIN_API_URL=https://www.account.ghostframe.media` (set in `render.yaml`). Set it to an empty string to ship without site tracking.
+- **First admin account:** open `https://www.account.ghostframe.media/ghostframemedia-admin/setup` once.
 - Details: `server/README.md`. Privacy wording: `src/pages/privacy/index.astro`.
 
 ### Render Free sleep and keep-awake

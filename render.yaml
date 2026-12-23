@@ -9,10 +9,10 @@ staticSites:
       - key: NODE_VERSION
         value: "20"
       - key: PUBLIC_ADMIN_API_URL
-        value: "https://ghostframe-media.onrender.com"
+        value: "https://www.account.ghostframe.media"
 
-# Admin dashboard + visitor/app-telemetry API. Uses the backend's own Render
-# HTTPS URL (https://ghostframe-media.onrender.com); no custom domain is needed.
+# Account, admin, and visitor/app-telemetry API, served at
+# https://www.account.ghostframe.media.
 # See server/README.md for setup and the Turso database env vars.
 services:
   - type: web
@@ -33,3 +33,5 @@ services:
         sync: false
       - key: TURSO_AUTH_TOKEN
         sync: false
+      - key: PUBLIC_API_URL
+        value: "https://www.account.ghostframe.media"

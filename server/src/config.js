@@ -18,7 +18,7 @@ export function siteUrl() {
 
 /** Public origin of this API (used to build OAuth redirect URIs). */
 export function apiBaseUrl() {
-  return strip(process.env.PUBLIC_API_URL) || "https://ghostframe-media.onrender.com";
+  return strip(process.env.PUBLIC_API_URL) || "https://www.account.ghostframe.media";
 }
 
 export function isProduction() {

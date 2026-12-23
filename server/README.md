@@ -23,10 +23,12 @@ site stays a static Astro build.
    the `ghostframe-media` Render web service.
 2. Keep `ALLOWED_ORIGIN=https://www.ghostframe.media`.
 3. Set `SITE_URL=https://www.ghostframe.media` and
-   `PUBLIC_API_URL=https://ghostframe-media.onrender.com`.
+   `PUBLIC_API_URL=https://www.account.ghostframe.media`.
 4. Set the Google OAuth credentials as described below. Without them, Google
-   sign-in stays disabled.
-5. Set `PUBLIC_ADMIN_API_URL=https://ghostframe-media.onrender.com` on the
+   sign-in stays disabled. Add
+   `https://www.account.ghostframe.media/api/auth/callback/google` as an
+   authorized redirect URI in the Google OAuth client.
+5. Set `PUBLIC_ADMIN_API_URL=https://www.account.ghostframe.media` on the
    landing static site.
 
 Use `https://www.ghostframe.media` as the canonical browser origin. The apex
@@ -47,7 +49,7 @@ renew automatically from it.
 | Variable | Purpose |
 | --- | --- |
 | `SITE_URL` | Landing origin: `https://www.ghostframe.media`. |
-| `PUBLIC_API_URL` | API origin: `https://ghostframe-media.onrender.com`. |
+| `PUBLIC_API_URL` | API origin: `https://www.account.ghostframe.media`. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth client. Callback: `${PUBLIC_API_URL}/api/auth/callback/google`. |
 | `NOWPAYMENTS_ENVIRONMENT` | `sandbox` or `production`; defaults to `production`. The local `.env.example` selects sandbox. |
 | `NOWPAYMENTS_API_KEY` | API key used to create hosted BTC, ETH and SOL invoices. |
@@ -62,7 +64,9 @@ destinations there. Use the existing business wallets:
 - BTC (Bitcoin): `bc1qdkwcl562vq3y47633d9qadhq5tmz20fa9x7xe9`
 
 Set the provider's API key, IPN secret, account email and account password in
-the corresponding `NOWPAYMENTS_*` Render secrets. The account credentials are
+the corresponding `NOWPAYMENTS_*` Render secrets. Set the NOWPayments IPN
+callback to `https://www.account.ghostframe.media/api/billing/crypto/ipn`.
+The account credentials are
 used only on the server to obtain the short-lived token required for payment
 history checks. The callback URL is
 `${PUBLIC_API_URL}/api/billing/crypto/ipn`; it accepts signed JSON only. Never
