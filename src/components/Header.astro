@@ -38,6 +38,9 @@ const isActive = (href: string) => pathname === href || (href !== "/" && pathnam
     </nav>
 
     <div class="flex items-center gap-2">
+      <a href="/account/" class="btn-secondary hidden h-9 px-3 text-xs sm:inline-flex">
+        Sign in / sign up
+      </a>
       <a href="/download/" class="btn-primary hidden h-9 px-4 sm:inline-flex">
         Download
         <span class="sr-only">GhostFrame for Windows</span>
@@ -76,6 +79,9 @@ const isActive = (href: string) => pathname === href || (href !== "/" && pathnam
           </li>
         ))
       }
+      <li>
+        <a href="/account/" class="btn-secondary btn-lg my-2 w-full">Sign in or create account</a>
+      </li>
       <li class="pb-2 pt-4">
         <a href="/download/" class="btn-primary btn-lg w-full">Download for Windows</a>
       </li>
