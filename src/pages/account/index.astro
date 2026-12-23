@@ -1,0 +1,759 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import { adminApiOrigin } from "@/config/admin-api";
+
+const page = {
+  path: "/account/",
+  title: "Your GhostFrame account",
+  h1: "Your GhostFrame account",
+  description: "Sign in with Google, X or Facebook to manage your GhostFrame plan, generations, referrals and team.",
+  ogTitle: "Your GhostFrame account",
+  og: "home",
+  updated: "2026-12-22",
+  priority: 0,
+  changefreq: "yearly" as const,
+};
+
+// Account API origin. Empty PUBLIC_ADMIN_API_URL falls back to local dev.
+const apiOrigin = adminApiOrigin || "http://localhost:8787";
+---
+
+<BaseLayout {page} noindex>
+  <Header />
+  <main id="main" class="relative border-b border-ink-700">
+    <div class="bg-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="container-page relative py-12 sm:py-16">
+      <p class="kicker">Account</p>
+      <h1 class="mt-3 max-w-3xl text-display-md">Your GhostFrame account</h1>
+      <p class="lede mt-5 max-w-2xl">
+        Sign in with Google, X or Facebook. One account per person: your PC links to the first account that signs in on
+        it, and your plan covers generations, regeneration and team seats.
+      </p>
+      <div id="gf-account" class="mt-10 max-w-4xl" data-api={apiOrigin}>
+        <div class="panel p-8 text-sm text-fg-muted">Loading your account…</div>
+      </div>
+      <noscript>
+        <p class="callout callout-warn mt-6 max-w-2xl">
+          JavaScript is needed to sign in and manage your account.
+        </p>
+      </noscript>
+      <p class="mt-8 max-w-2xl text-xs leading-relaxed text-fg-subtle">
+        By signing in you agree to the <a href="/responsible-use/" class="underline underline-offset-2 hover:text-fg-muted">responsible use policy</a>.
+        See <a href="/pricing/" class="underline underline-offset-2 hover:text-fg-muted">plans and pricing</a> and the
+        <a href="/privacy/" class="underline underline-offset-2 hover:text-fg-muted">privacy page</a>.
+      </p>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script is:inline define:vars={{ apiOrigin }}>
+  (function () {
+    var root = document.getElementById("gf-account");
+    if (!root) return;
+    var API = String(apiOrigin || "").replace(/\/$/, "");
+    var TOKEN_KEY = "gf_account_token";
+    var REF_KEY = "gf_ref";
+    var TEAM_KEY = "gf_team";
+
+    var providers = [
+      {
+        id: "google",
+        label: "Continue with Google",
+        icon: '<svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 10.2v3.9h5.5c-.24 1.4-1.7 4.1-5.5 4.1a6.2 6.2 0 1 1 0-12.4c1.8 0 3 .8 3.7 1.5l2.5-2.4C16.6 3.4 14.5 2.5 12 2.5a9.5 9.5 0 1 0 0 19c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.5H12Z"/></svg>',
+      },
+      {
+        id: "x",
+        label: "Continue with X",
+        icon: '<svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.8L22 21h-6.3l-4.9-6.4L5.2 21H2.1l7.3-8.3L2 3h6.4l4.4 5.9L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg>',
+      },
+      {
+        id: "facebook",
+        label: "Continue with Facebook",
+        icon: '<svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.4h2.5l.4-2.9h-2.9V8.8c0-.8.2-1.4 1.4-1.4h1.6V4.8c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.1H7.8v2.9h2.5V21h3.2Z"/></svg>',
+      },
+    ];
+
+    var errorMessages = {
+      device_bound:
+        "This PC is already linked to a different GhostFrame account. Sign in with that account to approve it.",
+      device_expired: "This PC sign-in request expired. Start sign-in again from the desktop app.",
+      device_request_not_found: "This PC sign-in request was not found. Start again from the desktop app.",
+      device_request_used: "This PC sign-in request was already handled. Start again from the desktop app.",
+      oauth_denied: "Sign-in was cancelled at the provider.",
+      oauth_failed: "The provider did not finish sign-in. Try again.",
+      oauth_state: "The sign-in session expired. Try again.",
+      provider_not_configured: "That sign-in provider is not set up on this server yet.",
+      invalid_code: "That sign-in link expired. Try again.",
+    };
+
+    var params = new URLSearchParams(window.location.search);
+    var state = {
+      token: localStorage.getItem(TOKEN_KEY) || "",
+      profile: null,
+      providerStatus: null,
+      message: null,
+      invite: null,
+      topups: [],
+      topupTimer: null,
+      deviceCode: params.get("device") && params.get("device") !== "done" ? params.get("device") : null,
+      deviceDone: params.get("device") === "done",
+      loading: Boolean(localStorage.getItem(TOKEN_KEY)),
+      busy: false,
+      copied: null,
+    };
+    var loginCode = params.get("login");
+
+    if (params.get("ref")) localStorage.setItem(REF_KEY, params.get("ref"));
+    if (params.get("team")) localStorage.setItem(TEAM_KEY, params.get("team"));
+    if (params.get("error")) {
+      state.message = {
+        text: errorMessages[params.get("error")] || "Sign-in did not finish. Try again.",
+        tone: "error",
+      };
+    }
+    if (loginCode) state.loading = true;
+
+    // Clean one-time parameters from the address bar.
+    var keepDevice = state.deviceCode && !state.deviceDone;
+    history.replaceState(
+      null,
+      "",
+      window.location.pathname + (keepDevice ? "?device=" + encodeURIComponent(state.deviceCode) : ""),
+    );
+
+    function esc(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    function setMessage(text, tone) {
+      state.message = text ? { text: text, tone: tone || "info" } : null;
+    }
+
+    function saveToken(token) {
+      state.token = token || "";
+      if (state.token) localStorage.setItem(TOKEN_KEY, state.token);
+      else localStorage.removeItem(TOKEN_KEY);
+    }
+
+    function apiError(payload, status) {
+      var error = new Error((payload && payload.message) || "Request failed (" + status + ").");
+      error.code = (payload && payload.error) || "http_" + status;
+      error.status = status;
+      error.data = payload || {};
+      return error;
+    }
+
+    async function api(path, options) {
+      options = options || {};
+      var headers = { Accept: "application/json" };
+      if (options.body) headers["Content-Type"] = "application/json";
+      if (state.token) headers.Authorization = "Bearer " + state.token;
+      var response;
+      try {
+        response = await fetch(API + path, {
+          method: options.method || "GET",
+          headers: headers,
+          body: options.body ? JSON.stringify(options.body) : undefined,
+        });
+      } catch (err) {
+        throw new Error("Could not reach the account server. Check your connection and try again.");
+      }
+      var data = null;
+      try {
+        data = await response.json();
+      } catch (err) {
+        data = null;
+      }
+      if (!response.ok) throw apiError(data, response.status);
+      return data || {};
+    }
+
+    function messageHtml() {
+      if (!state.message) return "";
+      var tones = {
+        ok: "border-ghost-500/50 bg-ghost-500/10 text-ghost-200",
+        error: "border-red-500/50 bg-red-500/10 text-red-300",
+        info: "border-ink-700 bg-ink-900 text-fg-muted",
+      };
+      return (
+        '<div class="mb-5 rounded-md border px-4 py-3 text-sm ' +
+        (tones[state.message.tone] || tones.info) +
+        '" role="status">' +
+        esc(state.message.text) +
+        "</div>"
+      );
+    }
+
+    function authUrl(provider) {
+      var query = "provider=" + encodeURIComponent(provider) + "&flow=" + (state.deviceCode ? "device" : "web");
+      if (state.deviceCode) query += "&device=" + encodeURIComponent(state.deviceCode);
+      var ref = localStorage.getItem(REF_KEY);
+      if (ref) query += "&ref=" + encodeURIComponent(ref);
+      return API + "/api/auth/start?" + query;
+    }
+
+    function providerButtons() {
+      var anyDisabled = false;
+      var html = providers
+        .map(function (provider) {
+          var status = null;
+          if (state.providerStatus) {
+            status = state.providerStatus.filter(function (item) {
+              return item.id === provider.id;
+            })[0];
+          }
+          var disabled = Boolean(status && status.configured === false);
+          if (disabled) anyDisabled = true;
+          return (
+            '<a class="btn-secondary w-full justify-center ' +
+            (disabled ? "pointer-events-none opacity-40" : "") +
+            '"' +
+            (disabled ? ' aria-disabled="true" tabindex="-1"' : "") +
+            ' href="' +
+            esc(authUrl(provider.id)) +
+            '">' +
+            provider.icon +
+            (disabled ? esc(provider.label) + " (not set up yet)" : esc(provider.label)) +
+            "</a>"
+          );
+        })
+        .join("");
+      if (anyDisabled) {
+        html +=
+          '<p class="mt-3 text-xs text-fg-subtle">Greyed-out providers are not configured on this server yet. Sign-in opens as soon as their keys are added.</p>';
+      }
+      return html;
+    }
+
+    function panel(inner) {
+      return '<div class="panel p-6 sm:p-8">' + inner + "</div>";
+    }
+
+    function renderSignIn() {
+      var ref = localStorage.getItem(REF_KEY);
+      root.innerHTML =
+        messageHtml() +
+        panel(
+          '<p class="kicker">Sign in or sign up</p>' +
+            '<h2 class="mt-2 text-xl font-semibold tracking-tight text-fg">Continue with one click</h2>' +
+            '<p class="mt-2 text-sm leading-relaxed text-fg-muted">Signing in for the first time creates your free account: 30 image generations a month, every CPU mode and GPU Fast. No passwords are stored.</p>' +
+            '<div class="mt-6 grid gap-3 sm:max-w-sm">' +
+            providerButtons() +
+            "</div>" +
+            (ref
+              ? '<p class="mt-5 text-sm text-ghost-300">You arrived through a friend\u2019s link. After your first crypto top-up is confirmed, your friend automatically receives a 50% discount on one plan purchase.</p>'
+              : "") +
+            '<p class="mt-5 text-xs leading-relaxed text-fg-subtle">One account per person: a verified email connects Google, X and Facebook to the same account, and the desktop app links this PC to one account only. <a class="underline underline-offset-2 hover:text-fg-muted" href="/privacy/">How account data is used</a>.</p>',
+        );
+    }
+
+    function renderDeviceApprove() {
+      root.innerHTML =
+        messageHtml() +
+        panel(
+          '<p class="kicker">Desktop sign-in</p>' +
+            '<h2 class="mt-2 text-xl font-semibold tracking-tight text-fg">Approve this PC</h2>' +
+            '<p class="mt-2 text-sm leading-relaxed text-fg-muted">The GhostFrame desktop app is waiting for this PC to sign in. Choose your provider below. The same account is linked to this PC from now on.</p>' +
+            '<p class="mt-4 inline-flex items-center gap-2 rounded-md border border-ink-700 bg-ink-950 px-3 py-2 font-mono text-sm tracking-[0.2em] text-fg">' +
+            esc(String(state.deviceCode || "").replace(/^(.{4})/, "$1-")) +
+            "</p>" +
+            '<div class="mt-6 grid gap-3 sm:max-w-sm">' +
+            providerButtons() +
+            "</div>" +
+            '<p class="mt-5 text-xs text-fg-subtle">Already linked to another account on this PC? Sign in with that account instead — one PC can only use one account.</p>',
+        );
+    }
+
+    function renderDeviceDone() {
+      root.innerHTML =
+        panel(
+          '<p class="kicker">Desktop sign-in</p>' +
+            '<h2 class="mt-2 text-xl font-semibold tracking-tight text-fg">This PC is approved</h2>' +
+            '<p class="mt-2 text-sm leading-relaxed text-fg-muted">Return to the GhostFrame desktop app. It finishes sign-in on its own within a few seconds.</p>' +
+            '<p class="mt-5"><a class="btn-secondary" href="/account/">Open your account</a></p>',
+        );
+    }
+
+    function usageBar(label, bucket, limit) {
+      var used = bucket ? Number(bucket.used || 0) : 0;
+      if (limit == null) {
+        return (
+          '<div class="mt-4"><div class="flex items-center justify-between text-xs"><span class="text-fg-muted">' +
+          esc(label) +
+          '</span><span class="font-mono text-ghost-300">Unlimited</span></div><div class="mt-2 h-1.5 rounded-full bg-ink-800"><div class="h-1.5 w-full rounded-full bg-ghost-500/70"></div></div></div>'
+        );
+      }
+      var pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+      return (
+        '<div class="mt-4"><div class="flex items-center justify-between text-xs"><span class="text-fg-muted">' +
+        esc(label) +
+        '</span><span class="font-mono text-fg">' +
+        used +
+        " / " +
+        limit +
+        '</span></div><div class="mt-2 h-1.5 rounded-full bg-ink-800"><div class="h-1.5 rounded-full bg-ghost-500" style="width:' +
+        pct +
+        '%"></div></div></div>'
+      );
+    }
+
+    function renderDashboard() {
+      var profile = state.profile || {};
+      var user = profile.user || {};
+      var plan = profile.plan || {};
+      var ent = profile.entitlements || {};
+      var usage = profile.usage || {};
+      var referral = profile.referral || {};
+      var billing = profile.billing || {};
+      var team = profile.team;
+      var planId = plan.id || "free";
+      var balanceCents = Number(billing.balanceCents || 0);
+      var topups = state.topups || [];
+      var expiredPlanName = billing.expiredPlan === "max" ? "Max" : billing.expiredPlan === "premium" ? "Premium" : "";
+      var avatar = user.avatarUrl
+        ? '<img src="' + esc(user.avatarUrl) + '" alt="" class="h-11 w-11 rounded-full border border-ink-700 object-cover" referrerpolicy="no-referrer" />'
+        : '<span class="flex h-11 w-11 items-center justify-center rounded-full border border-ink-700 bg-ink-850 font-mono text-sm text-ghost-300">' +
+          esc(String(user.name || user.email || "G").slice(0, 1).toUpperCase()) +
+          "</span>";
+
+      var topupButtons = [1000, 2500, 5000, 10000, 25000, 50000]
+        .map(function (amountCents) {
+          var label = "$" + (amountCents / 100).toFixed(2);
+          return '<button type="button" class="btn-secondary h-9 px-3 text-xs" data-action="topup" data-amount-cents="' + amountCents + '"' + (profile.billingConfigured ? "" : " disabled") + '>Add ' + label + '</button>';
+        })
+        .join("");
+      var topupRows = topups.slice(0, 5).map(function (topup) {
+        var status = topup.status === "finished" ? "Credited" : topup.status === "failed" ? "Failed" : topup.status === "review" ? "Needs review" : topup.status === "expired" ? "Expired" : "Waiting for payment";
+        var invoiceLink = topup.status === "pending" && topup.invoiceUrl
+          ? '<a class="underline underline-offset-2 text-ghost-300" href="' + esc(topup.invoiceUrl) + '" target="_blank" rel="noopener">Open invoice</a>'
+          : "";
+        var reconcileButton = topup.status === "expired" || topup.status === "pending" || topup.status === "review"
+          ? '<button type="button" class="underline underline-offset-2 text-ghost-300" data-action="reconcile-topup" data-topup-id="' + esc(topup.id) + '">Check payment</button>'
+          : "";
+        return '<li class="flex flex-wrap items-center justify-between gap-2 border-t border-ink-700 py-2.5 text-xs"><span class="font-mono text-fg">$' + (Number(topup.amountCents || 0) / 100).toFixed(2) + ' · ' + esc(String(topup.currency || "").toUpperCase()) + '</span><span class="text-fg-muted">' + status + '</span>' + invoiceLink + reconcileButton + '</li>';
+      }).join("");
+      var planCard =
+        '<section class="panel p-6" aria-labelledby="plan-heading">' +
+        '<div class="flex items-start justify-between gap-4"><div><p class="kicker">Plan</p>' +
+        '<h2 id="plan-heading" class="mt-2 text-xl font-semibold tracking-tight text-fg">' +
+        esc(plan.name || "Free") +
+        (plan.viaTeam ? ' <span class="badge-cpu ml-2 align-middle">Team</span>' : "") +
+        "</h2></div>" +
+        (plan.priceMonthly ? '<p class="text-right font-mono text-sm text-fg">$' + Number(plan.priceMonthly).toFixed(2) + "<span class=\"text-fg-subtle\">/mo</span></p>" : "") +
+        "</div>" +
+        '<p class="mt-3 text-sm text-fg-muted">Credit balance: <span class="font-mono text-fg">$' + (balanceCents / 100).toFixed(2) + '</span></p>' +
+        (plan.viaTeam ? '<p class="mt-2 text-sm text-fg-muted">Shared by your team owner. Unlimited generations and every mode while the team is active.</p>' : "") +
+        (plan.renewsAt && !plan.viaTeam && plan.status !== "expired" ? '<p class="mt-2 text-xs text-fg-subtle">Renews on ' + esc(String(plan.renewsAt).slice(0, 10)) + "</p>" : "") +
+        (expiredPlanName ? '<p class="mt-2 text-xs text-amber-300">Your ' + expiredPlanName + ' term expired. Top up your balance and buy another month to restore access.</p>' : "") +
+        usageBar("This month", usage.month, ent.monthlyLimit) +
+        (ent.dailyLimit ? usageBar("Today (UTC)", usage.day, ent.dailyLimit) : "") +
+        '<div class="mt-5 flex flex-wrap gap-2 text-xs">' +
+        (ent.modes || [])
+          .map(function (mode) {
+            return '<span class="badge-neutral">' + esc(String(mode).replace(/_/g, " ").toUpperCase()) + "</span>";
+          })
+          .join("") +
+        "</div>" +
+        '<p class="mt-3 text-xs text-fg-subtle">Regeneration: ' +
+        (ent.regenerate ? "included" : "Premium and Max") +
+        "</p>" +
+        '<div class="mt-5 border-t border-ink-700 pt-4">' +
+        '<p class="text-sm font-medium text-fg">Top up with cryptocurrency</p>' +
+        '<p class="mt-1 text-xs leading-relaxed text-fg-subtle">Choose a coin and amount. The invoice shows the exact network and payment address; confirmed payments add USD credit automatically.</p>' +
+        '<label class="mt-3 flex items-center gap-2 text-xs text-fg-muted">Pay with <select id="gf-pay-currency" class="h-9 rounded-md border border-ink-700 bg-ink-950 px-3 text-fg"><option value="btc">BTC</option><option value="eth">ETH</option><option value="sol">SOL</option></select></label>' +
+        '<div class="mt-3 flex flex-wrap gap-2">' + topupButtons + '</div>' +
+        (!profile.billingConfigured ? '<p class="mt-2 text-xs text-amber-300">Crypto checkout is being configured. Your balance and plan options are ready.</p>' : '') +
+        (topups.length ? '<ul class="mt-3">' + topupRows + '</ul>' : '') +
+        '</div>' +
+        (!plan.viaTeam
+          ? '<div class="mt-5 border-t border-ink-700 pt-4"><p class="text-sm font-medium text-fg">Use credit for a monthly plan</p><p class="mt-1 text-xs text-fg-subtle">Premium $14.99 · Max $99.99. Upgrades start a new month immediately. Paid plans renew from your credit balance while auto-renew is on.</p><div class="mt-3 flex flex-wrap gap-2"><button type="button" class="btn-primary h-9 px-3 text-xs" data-action="buy-plan" data-plan="premium"' + (planId === "max" && plan.status === "active" ? ' disabled title="Max is currently active"' : "") + '>' + (planId === "premium" && plan.status === "active" ? "Extend Premium · $14.99" : "Buy Premium · $14.99") + '</button><button type="button" class="btn-secondary h-9 px-3 text-xs" data-action="buy-plan" data-plan="max">' + (planId === "max" && plan.status === "active" ? "Extend Max · $99.99" : "Buy Max · $99.99") + '</button></div>' +
+            (planId !== "free" && plan.status === "active" ? '<p class="mt-3 text-xs text-fg-subtle">Auto-renew from balance is ' + (billing.autoRenew ? 'on' : 'off') + '. <button type="button" class="underline underline-offset-2 text-ghost-300" data-action="toggle-auto-renew" data-enabled="' + (billing.autoRenew ? 'false' : 'true') + '">' + (billing.autoRenew ? 'Turn off' : 'Turn on') + '</button></p>' : '') +
+            '</div>'
+          : "") +
+        "</section>";
+
+      var refUrl = referral.url || window.location.origin + "/account/?ref=" + (referral.code || "");
+      var referralCard =
+        '<section class="panel p-6" aria-labelledby="referral-heading">' +
+        '<p class="kicker">Invite friends · 50% off</p>' +
+        '<h2 id="referral-heading" class="mt-2 text-xl font-semibold tracking-tight text-fg">Share your link</h2>' +
+        '<p class="mt-2 text-sm leading-relaxed text-fg-muted">When a friend signs up with your link and completes their first crypto top-up, you automatically get 50% off one future paid plan purchase.</p>' +
+        '<div class="mt-4 flex gap-2"><input readonly value="' +
+        esc(refUrl) +
+        '" aria-label="Your referral link" class="h-10 min-w-0 flex-1 rounded-md border border-ink-700 bg-ink-950 px-3 font-mono text-xs text-fg" /><button type="button" class="btn-secondary h-10 shrink-0 px-4 text-xs" data-action="copy" data-copy="' +
+        esc(refUrl) +
+        '">Copy</button></div>' +
+        '<dl class="mt-5 grid grid-cols-3 gap-px overflow-hidden rounded-md border border-ink-700 bg-ink-700 text-center">' +
+        metric("Invited", referral.invited) +
+        metric("Paid accounts", referral.completed) +
+        metric("50% rewards", referral.rewardsAvailable) +
+        "</dl>" +
+        (referral.rewardsAvailable > 0
+          ? '<p class="mt-3 text-xs text-ghost-300">Your 50% reward will be applied automatically to your next paid plan purchase.</p>'
+          : "") +
+        "</section>";
+
+      var teamHtml = "";
+      if (team) {
+        var memberRows = (team.members || [])
+          .map(function (member) {
+            var label = member.email || member.name || "Member";
+            var suffix = member.role === "owner" ? ' <span class="text-fg-subtle">(owner)</span>' : "";
+            var remove =
+              team.role === "owner" && member.role !== "owner"
+                ? '<button type="button" class="text-xs text-red-300 underline underline-offset-2 hover:text-red-200" data-action="remove-member" data-user-id="' +
+                  esc(member.userId) +
+                  '">Remove</button>'
+                : "";
+            return (
+              '<li class="flex items-center justify-between gap-3 border-t border-ink-700 py-2.5 text-sm"><span class="min-w-0 truncate text-fg">' +
+              esc(label) +
+              suffix +
+              "</span>" +
+              remove +
+              "</li>"
+            );
+          })
+          .join("");
+        var inviteRows = (team.invites || [])
+          .map(function (invite) {
+            return '<li class="border-t border-ink-700 py-2.5 text-sm text-fg-muted">Invited: ' + esc(invite.email) + ' <span class="text-fg-subtle">(pending)</span></li>';
+          })
+          .join("");
+        teamHtml =
+          '<section class="panel p-6" aria-labelledby="team-heading">' +
+          '<p class="kicker">Team</p>' +
+          '<h2 id="team-heading" class="mt-2 text-xl font-semibold tracking-tight text-fg">' +
+          esc(team.name || "Team") +
+          "</h2>" +
+          '<p class="mt-2 text-sm text-fg-muted">' +
+          Number(team.seatsUsed) +
+          " of " +
+          Number(team.seatLimit) +
+          " seats used" +
+          (team.role === "member" ? " · you are a member" : " · you are the owner") +
+          "</p>" +
+          (!team.active && team.role === "member"
+            ? '<p class="mt-2 text-sm text-amber-300">The team plan is not active right now.</p>'
+            : "") +
+          '<ul class="mt-4">' +
+          memberRows +
+          inviteRows +
+          "</ul>" +
+          (team.role === "owner"
+            ? '<form class="mt-5 flex flex-col gap-2 sm:flex-row" data-form="invite">' +
+              '<label class="sr-only" for="gf-invite-email">Teammate email</label>' +
+              '<input id="gf-invite-email" name="email" type="email" required placeholder="teammate@email.com" class="h-10 min-w-0 flex-1 rounded-md border border-ink-700 bg-ink-950 px-3 text-sm text-fg placeholder:text-fg-subtle" />' +
+              '<button type="submit" class="btn-primary h-10 px-4 text-xs">Invite teammate</button>' +
+              "</form>" +
+              (state.invite
+                ? '<div class="mt-4 rounded-md border border-ghost-500/40 bg-ghost-500/10 p-3"><p class="text-xs text-ghost-200">Invite link for ' +
+                  esc(state.invite.email) +
+                  ' (valid 7 days). Send it to your teammate:</p><div class="mt-2 flex gap-2"><input readonly aria-label="Team invite link" value="' +
+                  esc(state.invite.url) +
+                  '" class="h-9 min-w-0 flex-1 rounded-md border border-ink-700 bg-ink-950 px-2 font-mono text-[11px] text-fg" /><button type="button" class="btn-secondary h-9 shrink-0 px-3 text-xs" data-action="copy" data-copy="' +
+                  esc(state.invite.url) +
+                  '">Copy</button></div></div>'
+                : "") +
+              '<p class="mt-3 text-xs leading-relaxed text-fg-subtle">Max includes 5 seats in total (you plus 4 teammates). Members get unlimited generations and every mode while your plan is active.</p>'
+            : '<button type="button" class="btn-secondary mt-5 h-9 px-4 text-xs" data-action="leave-team">Leave team</button>') +
+          "</section>";
+      } else {
+        teamHtml =
+          '<section class="panel p-6" aria-labelledby="team-heading">' +
+          '<p class="kicker">Team</p>' +
+          '<h2 id="team-heading" class="mt-2 text-xl font-semibold tracking-tight text-fg">Share with a team on Max</h2>' +
+          '<p class="mt-2 text-sm leading-relaxed text-fg-muted">Max includes up to 5 seats on one team: you plus 4 teammates. Everyone shares unlimited generations and every mode. Teammates join with an invite link from your account page.</p>' +
+          "</section>";
+      }
+
+      root.innerHTML =
+        messageHtml() +
+        '<div class="mb-6 flex flex-wrap items-center justify-between gap-4">' +
+        '<div class="flex items-center gap-3">' +
+        avatar +
+        '<div><p class="font-medium text-fg">' +
+        esc(user.name || user.email || "Your account") +
+        "</p>" +
+        (user.email ? '<p class="text-xs text-fg-subtle">' + esc(user.email) + "</p>" : "") +
+        "</div></div>" +
+        '<button type="button" class="btn-secondary h-9 px-4 text-xs" data-action="signout">Sign out</button>' +
+        "</div>" +
+        '<div class="grid gap-5">' +
+        planCard +
+        '<div class="grid gap-5 lg:grid-cols-2">' +
+        referralCard +
+        teamHtml +
+        "</div></div>";
+    }
+
+    function metric(label, value) {
+      return (
+        '<div class="bg-ink-900 px-3 py-3"><dt class="text-[11px] uppercase tracking-wide text-fg-subtle">' +
+        esc(label) +
+        '</dt><dd class="mt-1 font-mono text-lg text-fg">' +
+        Number(value || 0) +
+        "</dd></div>"
+      );
+    }
+
+    function render() {
+      if (state.deviceDone) return renderDeviceDone();
+      if (state.deviceCode) return renderDeviceApprove();
+      if (state.loading) {
+        root.innerHTML = panel('<p class="text-sm text-fg-muted">Loading your account…</p>');
+        return;
+      }
+      if (!state.token || !state.profile) return renderSignIn();
+      return renderDashboard();
+    }
+
+    async function loadProfile() {
+      if (!state.token) {
+        state.profile = null;
+        state.loading = false;
+        return false;
+      }
+      try {
+        var data = await api("/api/account/profile");
+        state.profile = data.profile;
+        state.loading = false;
+        return true;
+      } catch (err) {
+        state.loading = false;
+        if (err.status === 401) {
+          saveToken("");
+          state.profile = null;
+          setMessage("Your session expired. Sign in again.", "info");
+        } else {
+          setMessage(err.message, "error");
+        }
+        return false;
+      }
+    }
+
+    async function loadTopups() {
+      if (!state.token) return;
+      var previous = state.topups || [];
+      var data = await api("/api/billing/topups");
+      state.topups = data.topups || [];
+      var paid = state.topups.filter(function (topup) {
+        return topup.status === "finished" && previous.some(function (old) { return old.id === topup.id && old.status !== "finished"; });
+      });
+      if (paid.length) {
+        await loadProfile();
+        setMessage("Crypto payment confirmed. Your account credit is ready.", "ok");
+      }
+      var pending = state.topups.some(function (topup) { return topup.status === "pending" || topup.status === "creating"; });
+      if (pending && !state.topupTimer) {
+        state.topupTimer = setInterval(function () {
+          loadTopups().then(render).catch(function () {});
+        }, 10000);
+      } else if (!pending && state.topupTimer) {
+        clearInterval(state.topupTimer);
+        state.topupTimer = null;
+      }
+    }
+
+    async function createTopup(amountCents) {
+      var currencySelect = root.querySelector("#gf-pay-currency");
+      var result = await api("/api/billing/topups", {
+        method: "POST",
+        body: { amountCents: amountCents, currency: currencySelect ? currencySelect.value : "btc" },
+      });
+      state.topups = [result.topup].concat(state.topups || []);
+      setMessage("Your invoice is ready. Complete it to add credit to your account.", "ok");
+      await loadTopups();
+    }
+
+    async function reconcileTopup(topupId) {
+      var result = await api("/api/billing/topups/" + encodeURIComponent(topupId) + "/reconcile", {
+        method: "POST",
+        body: {},
+      });
+      state.topups = (state.topups || []).map(function (topup) {
+        return topup.id === result.topup.id ? result.topup : topup;
+      });
+      if (result.profile) state.profile = result.profile;
+      setMessage(
+        result.needsReview
+          ? "The provider found a repeated or underpaid deposit. It needs manual review before crediting."
+          : result.credited
+          ? "Late crypto payment confirmed. Your account credit is ready."
+          : "No fully paid late deposit was found yet. You can check again after it confirms.",
+        result.needsReview ? "info" : result.credited ? "ok" : "info"
+      );
+    }
+
+    async function buyPlan(planId) {
+      var currentPlan = (state.profile && state.profile.plan) || {};
+      var result = await api("/api/account/plan/purchase", {
+        method: "POST",
+        body: { plan: planId, expectedPlanRenewsAt: currentPlan.renewsAt || null },
+      });
+      state.profile = result.profile;
+      setMessage("Plan purchased with account credit. Auto-renew from balance is on.", "ok");
+    }
+
+    async function toggleAutoRenew(enabled) {
+      var result = await api("/api/account/plan/auto-renew", { method: "POST", body: { enabled: enabled } });
+      state.profile = result.profile;
+      setMessage(enabled ? "Auto-renew from balance is on." : "Auto-renew from balance is off.", "ok");
+    }
+
+    async function signOut() {
+      try {
+        await api("/api/auth/logout", { method: "POST", body: {} });
+      } catch (err) {
+        /* the local session is cleared either way */
+      }
+      saveToken("");
+      state.profile = null;
+      state.invite = null;
+      state.topups = [];
+      if (state.topupTimer) clearInterval(state.topupTimer);
+      state.topupTimer = null;
+      setMessage(null);
+    }
+
+    async function inviteMember(email) {
+      var value = String(email || "").trim();
+      if (!value) {
+        setMessage("Enter an email address to invite.", "error");
+        return;
+      }
+      var result = await api("/api/account/team/invite", { method: "POST", body: { email: value } });
+      state.invite = { email: result.email || value, url: result.inviteUrl || "" };
+      if (result.profile) state.profile = result.profile;
+      setMessage("Invite link created. Send it to your teammate.", "ok");
+    }
+
+    async function removeMember(userId) {
+      var result = await api("/api/account/team/members/" + encodeURIComponent(userId), { method: "DELETE" });
+      if (result.profile) state.profile = result.profile;
+      setMessage("Member removed. Their shared access has ended.", "ok");
+    }
+
+    async function leaveTeam() {
+      var result = await api("/api/account/team/leave", { method: "POST", body: {} });
+      if (result.profile) state.profile = result.profile;
+      setMessage("You left the team.", "ok");
+    }
+
+    async function acceptPendingTeam() {
+      var teamToken = localStorage.getItem(TEAM_KEY);
+      if (!teamToken || !state.token) return;
+      localStorage.removeItem(TEAM_KEY);
+      try {
+        var result = await api("/api/account/team/accept", { method: "POST", body: { token: teamToken } });
+        if (result.profile) state.profile = result.profile;
+        setMessage("You joined the team. Shared unlimited access is active.", "ok");
+      } catch (err) {
+        setMessage(err.message, "error");
+      }
+    }
+
+    async function run(action) {
+      if (state.busy) return;
+      state.busy = true;
+      try {
+        await action();
+      } catch (err) {
+        if (err.status === 401 || err.code === "unauthorized") {
+          saveToken("");
+          state.profile = null;
+          setMessage("Your session expired. Sign in again.", "info");
+        } else {
+          setMessage(err.message || "Something went wrong.", "error");
+        }
+      } finally {
+        state.busy = false;
+        render();
+      }
+    }
+
+    function copyText(text) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(text)
+          .then(function () {
+            setMessage("Link copied to the clipboard.", "ok");
+            render();
+          })
+          .catch(function () {
+            setMessage("Could not copy automatically. Select the link and copy it.", "info");
+            render();
+          });
+      } else {
+        setMessage("Select the link and copy it.", "info");
+        render();
+      }
+    }
+
+    root.addEventListener("click", function (event) {
+      var el = event.target.closest("[data-action]");
+      if (!el) return;
+      var action = el.getAttribute("data-action");
+      if (action === "copy") copyText(el.getAttribute("data-copy") || "");
+      else if (action === "topup") run(function () { return createTopup(Number(el.getAttribute("data-amount-cents"))); });
+      else if (action === "reconcile-topup") run(function () { return reconcileTopup(el.getAttribute("data-topup-id") || ""); });
+      else if (action === "buy-plan") run(function () { return buyPlan(el.getAttribute("data-plan")); });
+      else if (action === "toggle-auto-renew") run(function () { return toggleAutoRenew(el.getAttribute("data-enabled") === "true"); });
+      else if (action === "signout") run(signOut);
+      else if (action === "remove-member") run(function () { return removeMember(el.getAttribute("data-user-id")); });
+      else if (action === "leave-team") run(leaveTeam);
+    });
+
+    root.addEventListener("submit", function (event) {
+      var form = event.target.closest("form[data-form='invite']");
+      if (!form) return;
+      event.preventDefault();
+      var input = form.querySelector("input[name='email']");
+      run(function () {
+        return inviteMember(input ? input.value : "");
+      });
+    });
+
+    async function boot() {
+      render();
+      try {
+        var providerData = await api("/api/auth/providers");
+        state.providerStatus = providerData.providers || [];
+      } catch (err) {
+        state.providerStatus = null;
+      }
+      if (loginCode && !state.deviceCode) {
+        try {
+          var exchanged = await api("/api/auth/exchange", { method: "POST", body: { code: loginCode } });
+          saveToken(exchanged.token);
+          state.profile = exchanged.profile || null;
+          state.loading = false;
+        } catch (err) {
+          state.loading = false;
+          setMessage(err.message || errorMessages.invalid_code, "error");
+          render();
+          return;
+        }
+      }
+      if (state.token && state.profile) {
+        await acceptPendingTeam();
+        await loadProfile();
+      } else if (state.token) {
+        await loadProfile();
+        await acceptPendingTeam();
+      }
+      if (state.token) {
+        try { await loadTopups(); } catch (err) { /* payments can be refreshed later */ }
+      }
+      render();
+    }
+
+    boot();
+  })();
+</script>
