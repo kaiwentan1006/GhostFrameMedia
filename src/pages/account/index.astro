@@ -22,32 +22,30 @@ const apiOrigin = adminApiOrigin || "http://localhost:8787";
 
 <BaseLayout {page} noindex sensitive>
   <Header />
-  <main id="main" class="relative min-h-[70vh] overflow-hidden border-b border-ink-700">
-    <div class="bg-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute -right-48 top-0 h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(closest-side,rgba(83,215,176,0.10),transparent)]" aria-hidden="true"></div>
-    <div class="container-page relative max-w-7xl py-12 sm:py-16 lg:py-20">
-      <div class="mb-9 flex flex-col justify-between gap-6 border-b border-ink-700 pb-8 md:flex-row md:items-end">
+  <main id="main" class="min-h-[70vh] border-b border-ink-700 bg-ink-950">
+    <div class="container-page max-w-7xl py-10 sm:py-12 lg:py-16">
+      <div class="mb-8 flex flex-col justify-between gap-5 border-b border-ink-700 pb-6 sm:flex-row sm:items-end">
         <div class="max-w-3xl">
-          <p class="kicker">Your workspace</p>
-          <h1 class="mt-3 text-display-md">Account, plan and security</h1>
-          <p class="mt-4 max-w-2xl text-base leading-relaxed text-fg-muted sm:text-lg">
-            One Google account connects your website and GhostFrame desktop app. Manage your plan, devices and account security here.
+          <p class="kicker">Account</p>
+          <h1 class="mt-2 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">Account settings</h1>
+          <p class="mt-3 max-w-2xl text-sm leading-relaxed text-fg-muted sm:text-base">
+            Manage your plan, usage, billing and security from one place.
           </p>
         </div>
         <a href="/pricing/" class="btn-secondary h-10 shrink-0 px-4 text-sm">Compare plans <span aria-hidden="true">↗</span></a>
       </div>
-      <div id="gf-account" class="mx-auto max-w-6xl" data-api={apiOrigin}>
-        <div class="grid gap-4 lg:grid-cols-[1.4fr_1fr]" aria-label="Loading account">
-          <div class="panel min-h-44 animate-pulse p-6 sm:p-8">
-            <div class="h-3 w-24 rounded bg-ink-700"></div>
-            <div class="mt-5 h-8 w-56 rounded bg-ink-700"></div>
-            <div class="mt-5 h-3 max-w-md rounded bg-ink-800"></div>
-            <div class="mt-2 h-3 max-w-sm rounded bg-ink-800"></div>
+      <div id="gf-account" class="mx-auto max-w-7xl" data-api={apiOrigin}>
+        <div class="grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]" aria-label="Loading account">
+          <div class="panel min-h-56 animate-pulse p-5">
+            <div class="h-10 w-10 rounded-full bg-ink-700"></div>
+            <div class="mt-4 h-4 w-36 rounded bg-ink-700"></div>
+            <div class="mt-2 h-3 w-48 rounded bg-ink-800"></div>
+            <div class="mt-7 h-3 w-20 rounded bg-ink-700"></div>
+            <div class="mt-4 grid gap-3"><div class="h-8 rounded bg-ink-800"></div><div class="h-8 rounded bg-ink-800"></div><div class="h-8 rounded bg-ink-800"></div></div>
           </div>
-          <div class="panel min-h-44 animate-pulse p-6 sm:p-8">
-            <div class="h-3 w-28 rounded bg-ink-700"></div>
-            <div class="mt-5 h-5 w-40 rounded bg-ink-700"></div>
-            <div class="mt-3 h-3 max-w-xs rounded bg-ink-800"></div>
+          <div class="grid gap-5">
+            <div class="panel min-h-36 animate-pulse p-5"><div class="h-4 w-32 rounded bg-ink-700"></div><div class="mt-5 grid gap-3 sm:grid-cols-3"><div class="h-16 rounded bg-ink-800"></div><div class="h-16 rounded bg-ink-800"></div><div class="h-16 rounded bg-ink-800"></div></div></div>
+            <div class="panel min-h-56 animate-pulse p-5"><div class="h-4 w-28 rounded bg-ink-700"></div><div class="mt-5 h-3 max-w-xl rounded bg-ink-800"></div><div class="mt-3 h-3 max-w-md rounded bg-ink-800"></div></div>
           </div>
         </div>
       </div>
@@ -246,7 +244,7 @@ const apiOrigin = adminApiOrigin || "http://localhost:8787";
       var ref = localStorage.getItem(REF_KEY);
       root.innerHTML =
         messageHtml() +
-        '<section class="overflow-hidden rounded-2xl border border-ink-700 bg-ink-900 shadow-2xl shadow-black/20">' +
+        '<section class="overflow-hidden rounded-lg border border-ink-700 bg-ink-900">' +
         '<div class="grid lg:grid-cols-[1.2fr_0.8fr]">' +
         '<div class="p-6 sm:p-9 lg:p-11">' +
         '<p class="kicker">Welcome to GhostFrame</p>' +
@@ -275,17 +273,17 @@ const apiOrigin = adminApiOrigin || "http://localhost:8787";
         ? '<div class="mt-5 rounded-xl border border-amber-400/25 bg-amber-400/5 p-4"><p class="text-sm font-medium text-fg">Saved account session needs a check</p><p class="mt-1 text-xs leading-relaxed text-fg-muted">We could not verify this browser session. Check your connection and retry; you will only need Google again if the session has expired.</p><button type="button" class="btn-secondary mt-4 h-10 px-4 text-sm" data-action="check-device-session">Check session</button></div>'
         : '';
       var approval = signedIn
-        ? '<div class="mt-5 flex items-center gap-3 rounded-xl border border-ghost-400/20 bg-ghost-500/5 p-4"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ink-600 bg-ink-900 font-medium text-fg">' + esc(String(user.name || user.email || 'G').slice(0, 1).toUpperCase()) + '</span><div class="min-w-0"><p class="text-sm font-medium text-fg">Continue as ' + esc(user.name || 'your Google account') + '</p><p class="truncate text-xs text-fg-subtle">' + esc(user.email || '') + '</p></div></div>' +
+        ? '<div class="mt-5 flex items-center gap-3 rounded-md border border-ink-700 bg-ink-950 p-4"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ink-600 bg-ink-900 font-medium text-fg">' + esc(String(user.name || user.email || 'G').slice(0, 1).toUpperCase()) + '</span><div class="min-w-0"><p class="text-sm font-medium text-fg">Continue as ' + esc(user.name || 'your Google account') + '</p><p class="truncate text-xs text-fg-subtle">' + esc(user.email || '') + '</p></div></div>' +
           '<button type="button" class="btn-primary mt-4 h-11 w-full px-5 text-sm" data-action="approve-device"' + (state.busy ? ' disabled aria-busy="true"' : '') + '>' + (state.busy ? 'Approving this PC…' : 'Approve this PC') + '</button>' +
           '<p class="mt-3 text-xs leading-relaxed text-fg-subtle">This confirms the device shown above. It will be linked to this account, and the desktop app will finish automatically.</p>'
         : existingSession || '<p class="kicker">Secure approval</p><h3 class="mt-2 text-lg font-semibold text-fg">Choose your Google account</h3><p class="mt-2 text-sm leading-relaxed text-fg-muted">Google sign-in identifies this account, then links this PC to it.</p><div class="mt-5 grid gap-3">' + providerButtons() + '</div>';
       root.innerHTML =
         messageHtml() +
-        '<section class="mx-auto grid max-w-5xl overflow-hidden rounded-2xl border border-ink-700 bg-ink-900 shadow-2xl shadow-black/20 lg:grid-cols-[1.1fr_0.9fr]">' +
+        '<section class="mx-auto grid max-w-5xl overflow-hidden rounded-lg border border-ink-700 bg-ink-900 lg:grid-cols-[1.1fr_0.9fr]">' +
         '<div class="p-6 sm:p-9 lg:p-11"><p class="kicker">Desktop connection</p>' +
         '<h2 class="mt-3 text-2xl font-semibold tracking-tight text-fg sm:text-3xl">Approve this PC</h2>' +
         '<p class="mt-3 max-w-xl text-sm leading-relaxed text-fg-muted">The desktop app is waiting for this browser. If you are already signed in, approve with your current account—there is no need to sign in again.</p>' +
-        '<div class="mt-7 rounded-xl border border-ink-700 bg-ink-950/70 p-4"><p class="text-[11px] font-medium uppercase tracking-[0.12em] text-fg-subtle">One-time desktop code</p><p class="mt-2 font-mono text-2xl tracking-[0.24em] text-fg">' + esc(String(state.deviceCode || '').replace(/^(.{4})/, '$1-')) + '</p><p class="mt-2 text-xs text-fg-subtle">Expires in 10 minutes · approve only if this code matches the app</p></div>' +
+        '<div class="mt-7 border-y border-ink-700 py-4"><p class="text-[11px] font-medium uppercase tracking-[0.12em] text-fg-subtle">One-time desktop code</p><p class="mt-2 font-mono text-2xl tracking-[0.24em] text-fg">' + esc(String(state.deviceCode || '').replace(/^(.{4})/, '$1-')) + '</p><p class="mt-2 text-xs text-fg-subtle">Expires in 10 minutes · approve only if this code matches the app</p></div>' +
         '</div><div class="border-t border-ink-700 bg-ink-950/50 p-6 sm:p-9 lg:border-l lg:border-t-0 lg:p-11">' +
         approval +
         '<p class="mt-5 text-xs leading-relaxed text-fg-subtle">One account per PC. If this PC is already linked to another account, sign in with that account to continue.</p></div></section>';
@@ -293,9 +291,8 @@ const apiOrigin = adminApiOrigin || "http://localhost:8787";
 
     function renderDeviceDone() {
       root.innerHTML =
-        '<section class="mx-auto max-w-xl rounded-2xl border border-ghost-400/20 bg-gradient-to-br from-ghost-500/10 via-ink-900 to-ink-900 p-7 text-center shadow-xl shadow-black/20 sm:p-10">' +
-        '<span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-ghost-400/30 bg-ghost-500/10 text-xl text-ghost-300" aria-hidden="true">✓</span>' +
-        '<p class="kicker mt-5">Desktop connection</p>' +
+        '<section class="mx-auto max-w-xl rounded-lg border border-ink-700 bg-ink-900 p-6 sm:p-8">' +
+        '<p class="kicker">Desktop approval</p>' +
         '<h2 class="mt-2 text-2xl font-semibold tracking-tight text-fg">This PC is approved</h2>' +
         '<p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-fg-muted">Return to GhostFrame. The desktop app will finish sign-in automatically and update this window.</p>' +
         '<p class="mt-6"><a class="btn-secondary h-10 px-4 text-sm" href="/account/">Open your account</a></p>' +
@@ -361,7 +358,7 @@ const apiOrigin = adminApiOrigin || "http://localhost:8787";
         return '<li class="flex flex-wrap items-center justify-between gap-2 border-t border-ink-700 py-2.5 text-xs"><span class="font-mono text-fg">$' + (Number(topup.amountCents || 0) / 100).toFixed(2) + ' · ' + esc(String(topup.currency || "").toUpperCase()) + '</span><span class="text-fg-muted">' + status + '</span>' + invoiceLink + reconcileButton + '</li>';
       }).join("");
       var planCard =
-        '<section class="panel scroll-mt-24 p-5 sm:p-7" id="gf-overview" aria-labelledby="plan-heading">' +
+        '<section class="panel scroll-mt-24 p-5 sm:p-6" id="gf-billing" aria-labelledby="plan-heading">' +
         '<div class="flex items-start justify-between gap-4"><div><p class="kicker">Plan</p>' +
         '<h2 id="plan-heading" class="mt-2 text-xl font-semibold tracking-tight text-fg">' +
         esc(plan.name || "Free") +
@@ -497,39 +494,39 @@ const apiOrigin = adminApiOrigin || "http://localhost:8787";
 
       var monthlyUsed = Number((usage.month || {}).used || 0);
       var monthlyLimit = ent.monthlyLimit == null ? "Unlimited" : String(ent.monthlyLimit);
+      var accountIdentity =
+        '<section class="panel p-4" aria-label="Signed-in account"><div class="flex min-w-0 items-center gap-3">' +
+        '<div class="shrink-0">' + avatar + '</div><p class="min-w-0 break-words text-sm font-semibold text-fg">' + esc(user.name || "Your account") + '</p></div>' +
+        (user.email ? '<p class="mt-2 break-all text-xs leading-relaxed text-fg-muted">' + esc(user.email) + '</p>' : '') +
+        '<p class="mt-4 border-t border-ink-700 pt-3 text-xs text-fg-subtle">Signed in with Google</p>' +
+        '<button type="button" class="btn-secondary mt-4 h-9 w-full px-3 text-xs" data-action="signout">Sign out</button></section>';
+      var overviewCard =
+        '<section class="panel scroll-mt-24 p-5 sm:p-6" id="gf-overview" aria-labelledby="overview-heading">' +
+        '<p class="kicker">Overview</p><h2 id="overview-heading" class="mt-2 text-lg font-semibold text-fg">Current account</h2>' +
+        '<dl class="mt-4 grid border-t border-ink-700 sm:grid-cols-3">' +
+        '<div class="border-b border-ink-700 py-3 sm:border-b-0 sm:border-r sm:pr-4"><dt class="text-xs text-fg-subtle">Plan</dt><dd class="mt-1 text-base font-semibold text-fg">' + esc(plan.name || "Free") + '</dd></div>' +
+        '<div class="border-b border-ink-700 py-3 sm:border-b-0 sm:border-r sm:px-4"><dt class="text-xs text-fg-subtle">Generations this month</dt><dd class="mt-1 text-base font-semibold text-fg">' + monthlyUsed + '<span class="ml-1 text-xs font-normal text-fg-subtle">/ ' + monthlyLimit + '</span></dd></div>' +
+        '<div class="py-3 sm:pl-4"><dt class="text-xs text-fg-subtle">Available credit</dt><dd class="mt-1 text-base font-semibold text-fg">$' + (balanceCents / 100).toFixed(2) + '</dd></div>' +
+        '</dl></section>';
+      var accountNavigation =
+        '<nav class="account-section-nav mt-3" aria-label="Account sections">' +
+        '<span class="kicker col-span-full px-3 pb-1 pt-2">Sections</span>' +
+        '<a href="#gf-overview">Overview</a><a href="#gf-billing">Plan & billing</a><a href="#gf-security">Security</a><a href="#gf-referrals">Referrals</a><a href="#gf-team">Team</a>' +
+        '</nav>';
       var securityCard =
-        '<section class="panel scroll-mt-24 overflow-hidden" id="gf-security" aria-labelledby="security-heading">' +
-        '<div class="border-b border-ink-700 bg-gradient-to-br from-ghost-500/10 to-transparent p-5 sm:p-6">' +
-        '<p class="kicker">Security</p><h2 id="security-heading" class="mt-2 text-xl font-semibold tracking-tight text-fg">Protect your sign-in</h2>' +
-        '<p class="mt-2 text-sm leading-relaxed text-fg-muted">GhostFrame uses Google for account authentication. If you enable Google 2-Step Verification, Google handles the second factor; GhostFrame never receives your password or verification code.</p>' +
-        '<a class="btn-secondary mt-4 h-10 px-4 text-xs" href="https://myaccount.google.com/signinoptions/two-step-verification" target="_blank" rel="noopener noreferrer">Set up Google 2-Step Verification <span aria-hidden="true">↗</span></a>' +
-        '</div><div class="p-5 sm:p-6"><p class="text-sm font-medium text-fg">GhostFrame sessions</p><p class="mt-1 text-xs leading-relaxed text-fg-subtle">Signing out everywhere revokes all website and desktop sessions. Each device will need Google approval again.</p>' +
-        '<button type="button" class="mt-4 inline-flex h-10 items-center justify-center rounded-md border border-red-400/30 bg-red-400/5 px-4 text-xs font-medium text-red-200 transition hover:border-red-300/50 hover:bg-red-400/10" data-action="signout-all">Sign out everywhere</button></div>' +
+        '<section class="panel scroll-mt-24 p-5 sm:p-6" id="gf-security" aria-labelledby="security-heading">' +
+        '<p class="kicker">Security</p><h2 id="security-heading" class="mt-2 text-lg font-semibold text-fg">Protect your sign-in</h2>' +
+        '<p class="mt-2 max-w-3xl text-sm leading-relaxed text-fg-muted">GhostFrame signs you in through Google. Turn on Google 2-Step Verification to add a second check to your Google account.</p>' +
+        '<a class="btn-secondary mt-4 h-10 px-4 text-sm" href="https://myaccount.google.com/signinoptions/two-step-verification" target="_blank" rel="noopener noreferrer">Manage Google 2-Step Verification <span aria-hidden="true">↗</span></a>' +
+        '<div class="mt-5 flex flex-col gap-3 border-t border-ink-700 pt-4 sm:flex-row sm:items-center sm:justify-between"><div><p class="text-sm font-medium text-fg">GhostFrame sessions</p><p class="mt-1 text-xs leading-relaxed text-fg-subtle">Sign out of the website and every linked desktop session.</p></div>' +
+        '<button type="button" class="inline-flex h-10 shrink-0 items-center justify-center rounded-md border border-red-400/30 px-4 text-sm font-medium text-red-200 transition hover:border-red-300/50 hover:bg-red-400/5" data-action="signout-all">Sign out everywhere</button></div>' +
         '</section>';
 
       root.innerHTML =
         messageHtml() +
-        '<section class="relative overflow-hidden rounded-2xl border border-ink-700 bg-gradient-to-br from-ink-900 via-ink-900 to-ink-950 p-5 shadow-xl shadow-black/20 sm:p-7" aria-label="Account overview">' +
-        '<div class="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-ghost-500/10 blur-3xl"></div>' +
-        '<div class="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-start">' +
-        '<div class="flex min-w-0 items-center gap-4">' +
-        '<div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-ink-600 bg-ink-850">' + avatar + '</div>' +
-        '<div class="min-w-0"><p class="kicker">Account overview</p><h2 class="mt-1 truncate text-2xl font-semibold tracking-tight text-fg">Welcome, ' + esc(user.name || "there") + '</h2>' +
-        (user.email ? '<p class="mt-1 truncate text-sm text-fg-muted">' + esc(user.email) + '</p>' : '') +
-        '</div></div><div class="flex shrink-0 flex-wrap items-center gap-2">' +
-        '<span class="badge-neutral">Google account</span>' +
-        '<button type="button" class="btn-secondary h-10 px-4 text-xs" data-action="signout">Sign out</button></div></div>' +
-        '<div class="relative mt-6 grid gap-3 sm:grid-cols-3">' +
-        '<div class="rounded-xl border border-ink-700 bg-ink-950/60 p-4"><p class="text-xs text-fg-subtle">Current plan</p><p class="mt-1 text-lg font-semibold text-fg">' + esc(plan.name || "Free") + '</p></div>' +
-        '<div class="rounded-xl border border-ink-700 bg-ink-950/60 p-4"><p class="text-xs text-fg-subtle">Generations this month</p><p class="mt-1 text-lg font-semibold text-fg">' + monthlyUsed + '<span class="ml-1 text-sm font-normal text-fg-subtle">/ ' + monthlyLimit + '</span></p></div>' +
-        '<div class="rounded-xl border border-ink-700 bg-ink-950/60 p-4"><p class="text-xs text-fg-subtle">Account credit</p><p class="mt-1 text-lg font-semibold text-fg">$' + (balanceCents / 100).toFixed(2) + '</p></div>' +
-        '</div></section>' +
-        '<nav class="account-section-nav mt-5" aria-label="Account sections">' +
-        '<a href="#gf-overview">Overview</a><a href="#gf-billing">Plan & billing</a><a href="#gf-security">Security</a><a href="#gf-referrals">Referrals</a><a href="#gf-team">Team</a>' +
-        '</nav>' +
-        '<div class="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(19rem,0.8fr)]">' +
-        '<div class="grid gap-5">' + planCard + '</div>' +
-        '<aside class="grid gap-5">' + securityCard + referralCard + teamHtml + '</aside>' +
+        '<div class="grid items-start gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">' +
+        '<aside class="min-w-0 lg:sticky lg:top-20">' + accountIdentity + accountNavigation + '</aside>' +
+        '<div class="grid min-w-0 gap-5">' + overviewCard + planCard + securityCard + referralCard + teamHtml + '</div>' +
         '</div>';
     }
 

@@ -4,7 +4,16 @@ const strip = (value) => String(value ?? "").trim().replace(/\/$/, "");
 
 /** Public origin of the static landing site (where the account page lives). */
 export function siteUrl() {
-  return strip(process.env.SITE_URL) || "https://www.ghostframe.media";
+  const configured = strip(process.env.SITE_URL) || "https://www.ghostframe.media";
+  try {
+    const url = new URL(configured);
+    if (url.hostname.toLowerCase() === "ghostframe.media") {
+      url.hostname = "www.ghostframe.media";
+    }
+    return strip(url.href);
+  } catch {
+    return configured;
+  }
 }
 
 /** Public origin of this API (used to build OAuth redirect URIs). */

@@ -23,6 +23,7 @@ const { initSchema } = await import("../src/db.js");
 const accounts = await import("../src/accounts.js");
 const { createApp } = await import("../src/app.js");
 const { defaultOAuth } = await import("../src/oauth.js");
+const { siteUrl } = await import("../src/config.js");
 const { PLANS, normalizeMode, minimumPlanForMode } = await import("../src/plans.js");
 
 await initSchema();
@@ -129,6 +130,16 @@ test("plan catalog matches the product tiers", () => {
   assert.equal(normalizeMode("gpu_best"), "gpu_slow");
   assert.equal(minimumPlanForMode("gpu_normal"), "premium");
   assert.equal(minimumPlanForMode("gpu_slow"), "max");
+});
+
+test("apex landing configuration is normalized to the canonical www origin", () => {
+  const previousSiteUrl = process.env.SITE_URL;
+  process.env.SITE_URL = "https://ghostframe.media";
+  try {
+    assert.equal(siteUrl(), "https://www.ghostframe.media");
+  } finally {
+    process.env.SITE_URL = previousSiteUrl;
+  }
 });
 
 test("web sign-in creates one account and reuses the verified Google identity", async () => {

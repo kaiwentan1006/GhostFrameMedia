@@ -100,14 +100,24 @@
     @apply rounded-lg border border-ink-700 bg-ink-900;
   }
   .account-section-nav {
-    @apply flex gap-1 overflow-x-auto rounded-xl border border-ink-700 bg-ink-900/80 p-1.5;
-    scrollbar-width: thin;
+    @apply grid grid-cols-2 gap-1;
   }
   .account-section-nav a {
-    @apply shrink-0 rounded-lg px-3.5 py-2 text-xs font-medium text-fg-muted transition-colors hover:bg-ink-800 hover:text-fg sm:text-sm;
+    @apply flex min-h-10 items-center rounded-md border border-transparent px-3 text-sm text-fg-muted transition-colors hover:border-ink-700 hover:bg-ink-900 hover:text-fg;
   }
   .account-section-nav a:focus-visible {
     @apply outline outline-2 outline-offset-2 outline-ghost-400;
+  }
+  @media (min-width: 1024px) {
+    .account-section-nav {
+      @apply grid grid-cols-1 overflow-visible;
+    }
+    .account-section-nav a {
+      @apply min-w-0 rounded-none border-l border-ink-700;
+    }
+    .account-section-nav a:hover {
+      @apply border-ghost-400;
+    }
   }
   .link {
     @apply text-fg underline decoration-ink-600 underline-offset-[3px] transition-colors hover:decoration-ghost-400;

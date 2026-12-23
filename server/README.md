@@ -29,6 +29,11 @@ site stays a static Astro build.
 5. Set `PUBLIC_ADMIN_API_URL=https://ghostframe-media.onrender.com` on the
    landing static site.
 
+Use `https://www.ghostframe.media` as the canonical browser origin. The apex
+`https://ghostframe.media` redirects to `www`; keep both Render `SITE_URL`
+values and `ALLOWED_ORIGIN` on `www`. Desktop approval links are generated from
+the API's `SITE_URL`, so they open on the same origin that stores the web session.
+
 ## Accounts, sign-in, crypto payments
 
 The account API serves the landing `/account/` page and the GhostFrame desktop
