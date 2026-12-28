@@ -52,9 +52,10 @@ appRouter.post(
   asyncHandler(async (req, res) => {
     const body = req.body ?? {};
     const eventId = String(body.eventId ?? "").trim().slice(0, 64) || null;
-    const installId = String(body.installId ?? "").slice(0, 64);
+    const rawInstallId = String(body.installId ?? "").trim();
+    const installId = rawInstallId.slice(0, 64);
     let eventType = EVENT_TYPES.has(body.eventType) ? body.eventType : "activity";
-    if (!installId) {
+    if (!installId || rawInstallId.length > 64) {
       return res.status(400).json({ error: "installId required" });
     }
 
@@ -98,8 +99,9 @@ appRouter.post(
   "/api/app/presence",
   asyncHandler(async (req, res) => {
     const body = req.body ?? {};
-    const installId = String(body.installId ?? "").slice(0, 64);
-    if (!installId) return res.status(400).json({ error: "installId required" });
+    const rawInstallId = String(body.installId ?? "").trim();
+    const installId = rawInstallId.slice(0, 64);
+    if (!installId || rawInstallId.length > 64) return res.status(400).json({ error: "installId required" });
     const ip = getClientIp(req);
     const geo = await lookupIp(ip);
     const eventId = String(body.eventId ?? "").trim().slice(0, 64) || null;

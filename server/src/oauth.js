@@ -80,10 +80,12 @@ async function googleProfile(code, redirectUri, codeVerifier, fetchImpl) {
       grant_type: "authorization_code",
       code_verifier: codeVerifier,
     }),
+    signal: AbortSignal.timeout(15_000),
   });
   const token = await readJson(tokenRes, "google");
   const infoRes = await fetchImpl("https://openidconnect.googleapis.com/v1/userinfo", {
     headers: { Authorization: `Bearer ${token.access_token}` },
+    signal: AbortSignal.timeout(15_000),
   });
   const info = await readJson(infoRes, "google");
   if (!info.sub) throw new OAuthError("provider_error", "Google did not return an account id.");

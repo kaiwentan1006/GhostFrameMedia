@@ -30,9 +30,26 @@ function planStatus(value) {
   return ["active", "expired", "cancelled", "past_due"].includes(status) ? status : "active";
 }
 
+function checkbox(value) {
+  if (value === true || value === 1) return 1;
+  return ["1", "true", "on", "yes"].includes(String(value ?? "").trim().toLowerCase()) ? 1 : 0;
+}
+
+const ADMIN_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 function cleanEmail(value) {
   const email = String(value ?? "").trim().slice(0, 254);
   return email || null;
+}
+
+function validEmail(email) {
+  return !email || ADMIN_EMAIL_RE.test(email);
+}
+
+function cleanRenewal(value) {
+  const text = String(value ?? "").trim().slice(0, 64);
+  if (!text) return { value: null, ok: true };
+  return { value: text, ok: Number.isFinite(Date.parse(text)) };
 }
 
 function emailNorm(email) {
@@ -58,12 +75,23 @@ async function deleteUserCascade(userId) {
   await db.execute({ sql: "DELETE FROM team_invites WHERE created_by = ?", args: [userId] });
   await db.execute({ sql: "DELETE FROM team_members WHERE user_id = ?", args: [userId] });
   await db.execute({ sql: "DELETE FROM teams WHERE owner_user_id = ?", args: [userId] });
+  const referrals = await db.execute({
+    sql: "SELECT id FROM referrals WHERE referrer_user_id = ? OR invitee_user_id = ?",
+    args: [userId, userId],
+  });
+  for (const referral of referrals.rows) {
+    await db.execute({ sql: "DELETE FROM referral_rewards WHERE referral_id = ?", args: [referral.id] });
+  }
   await db.execute({ sql: "DELETE FROM referrals WHERE referrer_user_id = ? OR invitee_user_id = ?", args: [userId, userId] });
   await db.execute({ sql: "DELETE FROM referral_rewards WHERE user_id = ?", args: [userId] });
   await db.execute({ sql: "DELETE FROM oauth_accounts WHERE user_id = ?", args: [userId] });
   await db.execute({ sql: "DELETE FROM account_sessions WHERE user_id = ?", args: [userId] });
+  await db.execute({ sql: "DELETE FROM login_codes WHERE user_id = ?", args: [userId] });
+  await db.execute({ sql: "DELETE FROM device_requests WHERE user_id = ?", args: [userId] });
   await db.execute({ sql: "DELETE FROM device_bindings WHERE user_id = ?", args: [userId] });
   await db.execute({ sql: "DELETE FROM usage_counters WHERE user_id = ?", args: [userId] });
+  await db.execute({ sql: "DELETE FROM credit_ledger WHERE user_id = ?", args: [userId] });
+  await db.execute({ sql: "DELETE FROM crypto_topups WHERE user_id = ?", args: [userId] });
   await db.execute({ sql: "DELETE FROM users WHERE id = ?", args: [userId] });
 }
 
@@ -306,13 +334,34 @@ adminRouter.post(`${BASE}/users`, asyncHandler(async (req, res) => {
   const body = req.body ?? {};
   const email = cleanEmail(body.email);
   const name = String(body.name || "").trim().slice(0, 128) || null;
+  const renewal = cleanRenewal(body.plan_renews_at);
   if (!email && !name) {
     return res.status(400).send(
       renderUserForm({
         username: req.adminUser.username,
-        user: { plan: planId(body.plan), plan_status: planStatus(body.plan_status), auto_renew: body.auto_renew ? 1 : 0, credit_balance_cents: creditCents(body.credit_balance) },
+        user: { plan: planId(body.plan), plan_status: planStatus(body.plan_status), auto_renew: checkbox(body.auto_renew), credit_balance_cents: creditCents(body.credit_balance), plan_renews_at: renewal.value },
         mode: "create",
         error: "Enter an email or a name.",
+      })
+    );
+  }
+  if (!validEmail(email)) {
+    return res.status(400).send(
+      renderUserForm({
+        username: req.adminUser.username,
+        user: { email, name, plan: planId(body.plan), plan_status: planStatus(body.plan_status), auto_renew: checkbox(body.auto_renew), credit_balance_cents: creditCents(body.credit_balance), plan_renews_at: renewal.value },
+        mode: "create",
+        error: "Enter a valid email address.",
+      })
+    );
+  }
+  if (!renewal.ok) {
+    return res.status(400).send(
+      renderUserForm({
+        username: req.adminUser.username,
+        user: { email, name, plan: planId(body.plan), plan_status: planStatus(body.plan_status), auto_renew: checkbox(body.auto_renew), credit_balance_cents: creditCents(body.credit_balance), plan_renews_at: renewal.value },
+        mode: "create",
+        error: "Plan renews at must be a valid ISO date/time or blank.",
       })
     );
   }
@@ -330,9 +379,9 @@ adminRouter.post(`${BASE}/users`, asyncHandler(async (req, res) => {
         name,
         planId(body.plan),
         planStatus(body.plan_status),
-        String(body.plan_renews_at || "").trim().slice(0, 64) || null,
+        renewal.value,
         creditCents(body.credit_balance),
-        body.auto_renew ? 1 : 0,
+        checkbox(body.auto_renew),
         code,
       ],
     });
@@ -340,7 +389,7 @@ adminRouter.post(`${BASE}/users`, asyncHandler(async (req, res) => {
     return res.status(400).send(
       renderUserForm({
         username: req.adminUser.username,
-        user: { plan: planId(body.plan), plan_status: planStatus(body.plan_status), email, name, auto_renew: body.auto_renew ? 1 : 0, credit_balance_cents: creditCents(body.credit_balance) },
+        user: { email, name, plan: planId(body.plan), plan_status: planStatus(body.plan_status), auto_renew: checkbox(body.auto_renew), credit_balance_cents: creditCents(body.credit_balance), plan_renews_at: renewal.value },
         mode: "create",
         error: `Could not create user: ${String(err?.message || err).slice(0, 160)}`,
       })
@@ -372,22 +421,41 @@ adminRouter.post(`${BASE}/users/:id`, asyncHandler(async (req, res) => {
   const body = req.body ?? {};
   const email = cleanEmail(body.email);
   const name = String(body.name || "").trim().slice(0, 128) || null;
-  await db.execute({
-    sql: `UPDATE users SET email = ?, email_norm = ?, name = ?, plan = ?, plan_status = ?,
-            plan_renews_at = ?, credit_balance_cents = ?, auto_renew = ?, updated_at = datetime('now')
-          WHERE id = ?`,
-    args: [
-      email,
-      emailNorm(email),
-      name,
-      planId(body.plan),
-      planStatus(body.plan_status),
-      String(body.plan_renews_at || "").trim().slice(0, 64) || null,
-      creditCents(body.credit_balance),
-      body.auto_renew ? 1 : 0,
-      id,
-    ],
-  });
+  const renewal = cleanRenewal(body.plan_renews_at);
+  const draft = { ...existing, email, name, plan: planId(body.plan), plan_status: planStatus(body.plan_status), plan_renews_at: renewal.value, credit_balance_cents: creditCents(body.credit_balance), auto_renew: checkbox(body.auto_renew) };
+  if (!validEmail(email)) {
+    return res.status(400).send(renderUserForm({ username: req.adminUser.username, user: draft, mode: "edit", error: "Enter a valid email address." }));
+  }
+  if (!renewal.ok) {
+    return res.status(400).send(renderUserForm({ username: req.adminUser.username, user: draft, mode: "edit", error: "Plan renews at must be a valid ISO date/time or blank." }));
+  }
+  try {
+    await db.execute({
+      sql: `UPDATE users SET email = ?, email_norm = ?, name = ?, plan = ?, plan_status = ?,
+              plan_renews_at = ?, credit_balance_cents = ?, auto_renew = ?, updated_at = datetime('now')
+            WHERE id = ?`,
+      args: [
+        email,
+        emailNorm(email),
+        name,
+        draft.plan,
+        draft.plan_status,
+        renewal.value,
+        draft.credit_balance_cents,
+        draft.auto_renew,
+        id,
+      ],
+    });
+  } catch (err) {
+    return res.status(400).send(
+      renderUserForm({
+        username: req.adminUser.username,
+        user: draft,
+        mode: "edit",
+        error: `Could not update user: ${String(err?.message || err).slice(0, 160)}`,
+      })
+    );
+  }
   res.redirect(`${BASE}/users/${encodeURIComponent(id)}?notice=updated`);
 }));
 

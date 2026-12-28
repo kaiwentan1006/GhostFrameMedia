@@ -46,9 +46,17 @@ export function createApp({ oauth = defaultOAuth, enableAdmin = true } = {}) {
 
   function rateLimit(max, windowMs) {
     const attempts = new Map();
+    let lastPrune = Date.now();
     return (req, res, next) => {
       const key = req.ip;
       const now = Date.now();
+      if (now - lastPrune > 60_000 || attempts.size > 5000) {
+        lastPrune = now;
+        for (const [attemptKey, attempt] of attempts) {
+          if (attempt.resetAt < now) attempts.delete(attemptKey);
+        }
+        if (attempts.size > 10_000) attempts.clear();
+      }
       const entry = attempts.get(key) ?? { count: 0, resetAt: now + windowMs };
       if (now > entry.resetAt) {
         entry.count = 0;
@@ -68,6 +76,9 @@ export function createApp({ oauth = defaultOAuth, enableAdmin = true } = {}) {
   app.use("/api/auth/start", rateLimit(60, 60_000));
   app.use("/api/auth/callback", rateLimit(60, 60_000));
   app.use("/api/account/device", rateLimit(90, 60_000));
+  app.use("/api/app", rateLimit(180, 60_000));
+  app.use("/api/track", rateLimit(180, 60_000));
+  app.use("/api/download", rateLimit(90, 60_000));
   app.post("/api/billing/topups", rateLimit(10, 60_000));
   app.post("/api/billing/topups/:topupId/reconcile", rateLimit(6, 60_000));
 
