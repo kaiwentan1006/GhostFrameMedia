@@ -5,9 +5,10 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const dir = mkdtempSync(join(tmpdir(), "gf-admin-test-"));
 process.env.TURSO_DATABASE_URL = `file:${join(dir, "test.db")}`;
@@ -206,4 +207,36 @@ test("admin can delete a presence record", async () => {
     await db.execute({ sql: "SELECT * FROM app_presence WHERE install_id = ?", args: ["delete-me"] })
   ).rows[0];
   assert.equal(row, undefined);
+});
+
+test("every db.execute object statement passes args (Turso HTTP client requirement)", () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
+  const failures = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith(".js")) {
+        const text = readFileSync(full, "utf8");
+        let pos = 0;
+        while ((pos = text.indexOf("db.execute({", pos)) !== -1) {
+          let depth = 1;
+          let i = pos + "db.execute(".length + 1;
+          while (i < text.length && depth > 0) {
+            if (text[i] === "{") depth += 1;
+            else if (text[i] === "}") depth -= 1;
+            i += 1;
+          }
+          const block = text.slice(pos, i);
+          if (!/\bargs\b/.test(block)) {
+            const line = text.slice(0, pos).split("\n").length;
+            failures.push(`${full}:${line}`);
+          }
+          pos = i;
+        }
+      }
+    }
+  };
+  walk(root);
+  assert.deepEqual(failures, []);
 });

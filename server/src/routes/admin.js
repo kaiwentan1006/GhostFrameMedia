@@ -190,9 +190,10 @@ adminRouter.get(BASE, asyncHandler(async (req, res) => {
                    current_mode, current_stage, update_state, available_version,
                    CASE WHEN last_seen >= ${ONLINE_WINDOW_SQL} THEN 1 ELSE 0 END as online, last_seen
             FROM app_presence ORDER BY last_seen DESC LIMIT 25`,
+      args: [],
     }),
-    db.execute({ sql: `SELECT COUNT(*) as n FROM app_presence WHERE last_seen >= ${ONLINE_WINDOW_SQL}` }),
-    db.execute({ sql: `SELECT COUNT(*) as n FROM app_presence WHERE last_seen >= ${ONLINE_WINDOW_SQL} AND app_active = 1` }),
+    db.execute({ sql: `SELECT COUNT(*) as n FROM app_presence WHERE last_seen >= ${ONLINE_WINDOW_SQL}`, args: [] }),
+    db.execute({ sql: `SELECT COUNT(*) as n FROM app_presence WHERE last_seen >= ${ONLINE_WINDOW_SQL} AND app_active = 1`, args: [] }),
   ]);
 
   const pv = Number(pageviews.rows[0].n);
@@ -233,11 +234,12 @@ adminRouter.get(`${BASE}/presence`, asyncHandler(async (req, res) => {
     db.execute({
       sql: `SELECT *, CASE WHEN last_seen >= ${ONLINE_WINDOW_SQL} THEN 1 ELSE 0 END as online
             FROM app_presence ORDER BY last_seen DESC LIMIT 500`,
+      args: [],
     }),
-    db.execute({ sql: `SELECT COUNT(*) as n FROM app_presence WHERE last_seen >= ${ONLINE_WINDOW_SQL}` }),
-    db.execute({ sql: `SELECT COUNT(*) as n FROM app_presence WHERE last_seen >= ${ONLINE_WINDOW_SQL} AND app_active = 1` }),
-    db.execute({ sql: "SELECT COUNT(*) as n FROM app_presence" }),
-    db.execute({ sql: `SELECT COUNT(*) as n FROM app_presence WHERE last_seen >= ${ONLINE_WINDOW_SQL} AND service_running = 1` }),
+    db.execute({ sql: `SELECT COUNT(*) as n FROM app_presence WHERE last_seen >= ${ONLINE_WINDOW_SQL}`, args: [] }),
+    db.execute({ sql: `SELECT COUNT(*) as n FROM app_presence WHERE last_seen >= ${ONLINE_WINDOW_SQL} AND app_active = 1`, args: [] }),
+    db.execute({ sql: "SELECT COUNT(*) as n FROM app_presence", args: [] }),
+    db.execute({ sql: `SELECT COUNT(*) as n FROM app_presence WHERE last_seen >= ${ONLINE_WINDOW_SQL} AND service_running = 1`, args: [] }),
   ]);
   res.send(
     renderPresence({
@@ -275,6 +277,7 @@ adminRouter.get(`${BASE}/users`, asyncHandler(async (req, res) => {
     : await db.execute({
         sql: `SELECT id, email, name, plan, plan_status, plan_renews_at, credit_balance_cents, auto_renew, referral_code, created_at
               FROM users ORDER BY created_at DESC LIMIT 200`,
+        args: [],
       });
   res.send(
     renderUsersList({
