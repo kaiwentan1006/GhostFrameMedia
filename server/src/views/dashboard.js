@@ -1,4 +1,5 @@
 import { renderPage, escapeHtml } from "./layout.js";
+import { renderAdminHeader } from "./chrome.js";
 
 const ICONS = {
   ghost: `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5 10.2a7 7 0 0 1 14 0v9c0 .8-.9 1.25-1.5.75l-1.7-1.35-1.55 1.3c-.4.34-.95.34-1.35 0L11.35 18.6 9.8 19.9c-.4.34-.95.34-1.35 0L6.9 18.6l-1.15.95c-.6.5-1.5.05-1.5-.75v-8.6Z"/><circle cx="9.2" cy="10" r="1.15" fill="#06110f"/><circle cx="14.8" cy="10" r="1.15" fill="#06110f"/></svg>`,
@@ -122,9 +123,9 @@ export function renderDashboard({
   recentDownloads,
   recentVisitors,
   recentAppEvents,
+  recentPresence = [],
 }) {
   const rangeLabel = RANGE_LABELS[days] ?? `${days} days`;
-  const userInitials = String(username ?? "A").trim().slice(0, 2).toUpperCase() || "A";
 
   const filterBar = `
 <nav class="segmented" aria-label="Date range">
@@ -137,6 +138,8 @@ export function renderDashboard({
     { label: "Downloads", value: fmt(stats.downloads), note: "Installer starts", icon: "download" },
     { label: "Installs", value: fmt(stats.installs), note: "Unique desktop installs", icon: "install" },
     { label: "App events", value: fmt(stats.activity), note: "Desktop launches and activity", icon: "activity" },
+    { label: "Online now", value: fmt(stats.onlineNow ?? 0), note: "Background agent heartbeats", icon: "globe" },
+    { label: "App active", value: fmt(stats.activeApp ?? 0), note: "GhostFrame open or processing", icon: "users" },
     { label: "VPN / hosting", value: `${escapeHtml(stats.vpnPct)}%`, note: "Share of page views", icon: "shield" },
   ]
     .map(
@@ -270,27 +273,28 @@ export function renderDashboard({
           })
           .join("");
 
+  const presenceRows =
+    recentPresence.length === 0
+      ? `<tr><td colspan="7">${emptyBlock("No live presence yet", "Installed copies appear here after their background agent checks in.", true)}</td></tr>`
+      : recentPresence
+          .map((p) => {
+            const online = Boolean(p.online);
+            return `<tr>
+  <td><span class="stat-dot${online ? " online" : ""}"></span>${online ? `<span class="tag accent">online</span>` : `<span class="tag">offline</span>`}</td>
+  <td class="cell-mono" title="${escapeHtml(p.install_id ?? "")}">${escapeHtml(shortId(p.install_id))}</td>
+  <td>${p.app_active ? `<span class="tag accent">active</span>` : p.busy ? `<span class="tag info">busy</span>` : `<span class="cell-muted">idle</span>`}</td>
+  <td>${cell(p.current_mode)}</td>
+  <td>${cell(p.app_version)}</td>
+  <td>${cell(p.update_state)}</td>
+  <td>${whenCell(p.last_seen)}</td>
+</tr>`;
+          })
+          .join("");
+
   return renderPage({
     title: "Dashboard",
     body: `
-<header class="app-header">
-  <div class="app-header-inner">
-    <a class="brand" href="/ghostframemedia-admin" aria-label="GhostFrame Admin dashboard">
-      <span class="brand-mark">${icon("ghost")}</span>
-      <span class="brand-name">GhostFrame</span>
-      <span class="brand-tag">Admin</span>
-    </a>
-    <div class="header-right">
-      <div class="user-chip">
-        <span class="user-avatar" aria-hidden="true">${escapeHtml(userInitials)}</span>
-        <span class="user-name" title="${escapeHtml(username)}">${escapeHtml(username)}</span>
-      </div>
-      <form method="post" action="/ghostframemedia-admin/logout">
-        <button type="submit" class="btn">Sign out</button>
-      </form>
-    </div>
-  </div>
-</header>
+${renderAdminHeader({ username, active: "overview" })}
 
 <main class="page">
   <div class="page-head">
@@ -371,6 +375,9 @@ export function renderDashboard({
       <button class="tab-btn" type="button" role="tab" id="tab-app" aria-controls="panel-app" aria-selected="false" data-tab="app">
         App activity <span class="tab-count">${recentAppEvents.length}</span>
       </button>
+      <button class="tab-btn" type="button" role="tab" id="tab-presence" aria-controls="panel-presence" aria-selected="false" data-tab="presence">
+        Live presence <span class="tab-count">${recentPresence.length}</span>
+      </button>
     </div>
 
     <div class="tab-panel" id="panel-visitors" role="tabpanel" aria-labelledby="tab-visitors" data-panel="visitors">
@@ -402,6 +409,17 @@ export function renderDashboard({
             <tr><th>Time</th><th>Event</th><th>Install</th><th>Version</th><th>OS</th><th>Hardware</th><th>RAM</th><th>Location</th></tr>
           </thead>
           <tbody>${appRows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="panel-presence" role="tabpanel" aria-labelledby="tab-presence" data-panel="presence" hidden>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr><th>Status</th><th>Install</th><th>App</th><th>Mode</th><th>Version</th><th>Update</th><th>Last seen</th></tr>
+          </thead>
+          <tbody>${presenceRows}</tbody>
         </table>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { Router } from "express";
 import { db, hasAnyAdmin } from "../db.js";
 import {
@@ -10,10 +11,61 @@ import {
 import { setSessionCookie, clearSessionCookie } from "../middleware/session.js";
 import { renderSetup, renderLogin } from "../views/auth-forms.js";
 import { renderDashboard } from "../views/dashboard.js";
+import { renderPresence } from "../views/presence.js";
+import { renderUsersList, renderUserForm } from "../views/users.js";
+import { PLAN_ORDER } from "../plans.js";
 import { asyncHandler } from "../async-handler.js";
 
 export const adminRouter = Router();
 const BASE = "/ghostframemedia-admin";
+const ONLINE_WINDOW_SQL = "datetime('now', '-150 seconds')";
+
+function planId(value) {
+  const id = String(value || "").trim().toLowerCase();
+  return PLAN_ORDER.includes(id) ? id : "free";
+}
+
+function planStatus(value) {
+  const status = String(value || "active").trim().toLowerCase();
+  return ["active", "expired", "cancelled", "past_due"].includes(status) ? status : "active";
+}
+
+function cleanEmail(value) {
+  const email = String(value ?? "").trim().slice(0, 254);
+  return email || null;
+}
+
+function emailNorm(email) {
+  return email ? email.toLowerCase() : null;
+}
+
+function creditCents(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 0) return 0;
+  return Math.round(n * 100);
+}
+
+function referralCode() {
+  return crypto.randomBytes(5).toString("hex").toUpperCase();
+}
+
+async function deleteUserCascade(userId) {
+  const teams = await db.execute({ sql: "SELECT id FROM teams WHERE owner_user_id = ?", args: [userId] });
+  for (const team of teams.rows) {
+    await db.execute({ sql: "DELETE FROM team_members WHERE team_id = ?", args: [team.id] });
+    await db.execute({ sql: "DELETE FROM team_invites WHERE team_id = ?", args: [team.id] });
+  }
+  await db.execute({ sql: "DELETE FROM team_invites WHERE created_by = ?", args: [userId] });
+  await db.execute({ sql: "DELETE FROM team_members WHERE user_id = ?", args: [userId] });
+  await db.execute({ sql: "DELETE FROM teams WHERE owner_user_id = ?", args: [userId] });
+  await db.execute({ sql: "DELETE FROM referrals WHERE referrer_user_id = ? OR invitee_user_id = ?", args: [userId, userId] });
+  await db.execute({ sql: "DELETE FROM referral_rewards WHERE user_id = ?", args: [userId] });
+  await db.execute({ sql: "DELETE FROM oauth_accounts WHERE user_id = ?", args: [userId] });
+  await db.execute({ sql: "DELETE FROM account_sessions WHERE user_id = ?", args: [userId] });
+  await db.execute({ sql: "DELETE FROM device_bindings WHERE user_id = ?", args: [userId] });
+  await db.execute({ sql: "DELETE FROM usage_counters WHERE user_id = ?", args: [userId] });
+  await db.execute({ sql: "DELETE FROM users WHERE id = ?", args: [userId] });
+}
 
 adminRouter.get(`${BASE}/setup`, asyncHandler(async (req, res) => {
   if (await hasAnyAdmin()) return res.redirect(`${BASE}/login`);
@@ -80,11 +132,14 @@ adminRouter.get(BASE, asyncHandler(async (req, res) => {
     recentDownloads,
     recentVisitors,
     recentAppEvents,
+    recentPresence,
+    onlineNow,
+    activeApp,
   ] = await Promise.all([
     db.execute({ sql: "SELECT COUNT(*) as n FROM visitors WHERE created_at >= datetime('now', ?)", args: [since] }),
     db.execute({ sql: "SELECT COUNT(DISTINCT visitor_id) as n FROM visitors WHERE created_at >= datetime('now', ?)", args: [since] }),
     db.execute({ sql: "SELECT COUNT(*) as n FROM downloads WHERE created_at >= datetime('now', ?)", args: [since] }),
-    db.execute({ sql: "SELECT COUNT(DISTINCT install_id) as n FROM app_events WHERE event_type = 'install' AND created_at >= datetime('now', ?)", args: [since] }),
+    db.execute({ sql: "SELECT COUNT(DISTINCT install_id) as n FROM app_events WHERE created_at >= datetime('now', ?)", args: [since] }),
     db.execute({ sql: "SELECT COUNT(*) as n FROM app_events WHERE created_at >= datetime('now', ?)", args: [since] }),
     db.execute({ sql: "SELECT COUNT(*) as n FROM visitors WHERE is_proxy = 1 AND created_at >= datetime('now', ?)", args: [since] }),
     db.execute({
@@ -130,6 +185,14 @@ adminRouter.get(BASE, asyncHandler(async (req, res) => {
             WHERE created_at >= datetime('now', ?) ORDER BY created_at DESC LIMIT 50`,
       args: [since],
     }),
+    db.execute({
+      sql: `SELECT install_id, app_version, os_version, cpu_model, gpu_model, ram_gb, app_running, app_active, busy,
+                   current_mode, current_stage, update_state, available_version,
+                   CASE WHEN last_seen >= ${ONLINE_WINDOW_SQL} THEN 1 ELSE 0 END as online, last_seen
+            FROM app_presence ORDER BY last_seen DESC LIMIT 25`,
+    }),
+    db.execute({ sql: `SELECT COUNT(*) as n FROM app_presence WHERE last_seen >= ${ONLINE_WINDOW_SQL}` }),
+    db.execute({ sql: `SELECT COUNT(*) as n FROM app_presence WHERE last_seen >= ${ONLINE_WINDOW_SQL} AND app_active = 1` }),
   ]);
 
   const pv = Number(pageviews.rows[0].n);
@@ -146,6 +209,8 @@ adminRouter.get(BASE, asyncHandler(async (req, res) => {
         downloads: Number(downloads.rows[0].n),
         installs: Number(installs.rows[0].n),
         activity: Number(activity.rows[0].n),
+        onlineNow: Number(onlineNow.rows[0].n),
+        activeApp: Number(activeApp.rows[0].n),
         vpnPct,
       },
       topCountries: topCountries.rows,
@@ -155,6 +220,177 @@ adminRouter.get(BASE, asyncHandler(async (req, res) => {
       recentDownloads: recentDownloads.rows,
       recentVisitors: recentVisitors.rows,
       recentAppEvents: recentAppEvents.rows,
+      recentPresence: recentPresence.rows,
     })
   );
+}));
+
+// --------------------------------------------------------------- live presence
+
+adminRouter.get(`${BASE}/presence`, asyncHandler(async (req, res) => {
+  if (!req.adminUser) return res.redirect(`${BASE}/login`);
+  const [rows, online, active, total, service] = await Promise.all([
+    db.execute({
+      sql: `SELECT *, CASE WHEN last_seen >= ${ONLINE_WINDOW_SQL} THEN 1 ELSE 0 END as online
+            FROM app_presence ORDER BY last_seen DESC LIMIT 500`,
+    }),
+    db.execute({ sql: `SELECT COUNT(*) as n FROM app_presence WHERE last_seen >= ${ONLINE_WINDOW_SQL}` }),
+    db.execute({ sql: `SELECT COUNT(*) as n FROM app_presence WHERE last_seen >= ${ONLINE_WINDOW_SQL} AND app_active = 1` }),
+    db.execute({ sql: "SELECT COUNT(*) as n FROM app_presence" }),
+    db.execute({ sql: `SELECT COUNT(*) as n FROM app_presence WHERE last_seen >= ${ONLINE_WINDOW_SQL} AND service_running = 1` }),
+  ]);
+  res.send(
+    renderPresence({
+      username: req.adminUser.username,
+      rows: rows.rows,
+      stats: {
+        online: Number(online.rows[0].n),
+        active: Number(active.rows[0].n),
+        total: Number(total.rows[0].n),
+        service: Number(service.rows[0].n),
+      },
+    })
+  );
+}));
+
+adminRouter.post(`${BASE}/presence/:installId/delete`, asyncHandler(async (req, res) => {
+  if (!req.adminUser) return res.redirect(`${BASE}/login`);
+  await db.execute({ sql: "DELETE FROM app_presence WHERE install_id = ?", args: [String(req.params.installId || "")] });
+  res.redirect(`${BASE}/presence`);
+}));
+
+// --------------------------------------------------------------------- users CRUD
+
+adminRouter.get(`${BASE}/users`, asyncHandler(async (req, res) => {
+  if (!req.adminUser) return res.redirect(`${BASE}/login`);
+  const q = String(req.query.q || "").trim().slice(0, 100);
+  const like = `%${q}%`;
+  const result = q
+    ? await db.execute({
+        sql: `SELECT id, email, name, plan, plan_status, plan_renews_at, credit_balance_cents, auto_renew, referral_code, created_at
+              FROM users WHERE email LIKE ? OR name LIKE ? OR id LIKE ?
+              ORDER BY created_at DESC LIMIT 200`,
+        args: [like, like, like],
+      })
+    : await db.execute({
+        sql: `SELECT id, email, name, plan, plan_status, plan_renews_at, credit_balance_cents, auto_renew, referral_code, created_at
+              FROM users ORDER BY created_at DESC LIMIT 200`,
+      });
+  res.send(
+    renderUsersList({
+      username: req.adminUser.username,
+      users: result.rows,
+      q,
+      notice: String(req.query.notice || ""),
+      error: String(req.query.error || ""),
+    })
+  );
+}));
+
+adminRouter.get(`${BASE}/users/new`, asyncHandler(async (req, res) => {
+  if (!req.adminUser) return res.redirect(`${BASE}/login`);
+  res.send(
+    renderUserForm({
+      username: req.adminUser.username,
+      user: { plan: "free", plan_status: "active", credit_balance_cents: 0, auto_renew: 0 },
+      mode: "create",
+    })
+  );
+}));
+
+adminRouter.post(`${BASE}/users`, asyncHandler(async (req, res) => {
+  if (!req.adminUser) return res.redirect(`${BASE}/login`);
+  const body = req.body ?? {};
+  const email = cleanEmail(body.email);
+  const name = String(body.name || "").trim().slice(0, 128) || null;
+  if (!email && !name) {
+    return res.status(400).send(
+      renderUserForm({
+        username: req.adminUser.username,
+        user: { plan: planId(body.plan), plan_status: planStatus(body.plan_status), auto_renew: body.auto_renew ? 1 : 0, credit_balance_cents: creditCents(body.credit_balance) },
+        mode: "create",
+        error: "Enter an email or a name.",
+      })
+    );
+  }
+  const id = crypto.randomUUID();
+  const code = referralCode();
+  try {
+    await db.execute({
+      sql: `INSERT INTO users (id, email, email_norm, name, plan, plan_status, plan_renews_at,
+              credit_balance_cents, auto_renew, referral_code)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      args: [
+        id,
+        email,
+        emailNorm(email),
+        name,
+        planId(body.plan),
+        planStatus(body.plan_status),
+        String(body.plan_renews_at || "").trim().slice(0, 64) || null,
+        creditCents(body.credit_balance),
+        body.auto_renew ? 1 : 0,
+        code,
+      ],
+    });
+  } catch (err) {
+    return res.status(400).send(
+      renderUserForm({
+        username: req.adminUser.username,
+        user: { plan: planId(body.plan), plan_status: planStatus(body.plan_status), email, name, auto_renew: body.auto_renew ? 1 : 0, credit_balance_cents: creditCents(body.credit_balance) },
+        mode: "create",
+        error: `Could not create user: ${String(err?.message || err).slice(0, 160)}`,
+      })
+    );
+  }
+  res.redirect(`${BASE}/users/${encodeURIComponent(id)}?notice=created`);
+}));
+
+adminRouter.get(`${BASE}/users/:id`, asyncHandler(async (req, res) => {
+  if (!req.adminUser) return res.redirect(`${BASE}/login`);
+  const result = await db.execute({ sql: "SELECT * FROM users WHERE id = ?", args: [String(req.params.id || "")] });
+  const user = result.rows[0];
+  if (!user) return res.status(404).send(renderUsersList({ username: req.adminUser.username, users: [], q: "", error: "User not found." }));
+  res.send(
+    renderUserForm({
+      username: req.adminUser.username,
+      user,
+      mode: "edit",
+      notice: String(req.query.notice || ""),
+    })
+  );
+}));
+
+adminRouter.post(`${BASE}/users/:id`, asyncHandler(async (req, res) => {
+  if (!req.adminUser) return res.redirect(`${BASE}/login`);
+  const id = String(req.params.id || "");
+  const existing = (await db.execute({ sql: "SELECT * FROM users WHERE id = ?", args: [id] })).rows[0];
+  if (!existing) return res.status(404).send(renderUsersList({ username: req.adminUser.username, users: [], q: "", error: "User not found." }));
+  const body = req.body ?? {};
+  const email = cleanEmail(body.email);
+  const name = String(body.name || "").trim().slice(0, 128) || null;
+  await db.execute({
+    sql: `UPDATE users SET email = ?, email_norm = ?, name = ?, plan = ?, plan_status = ?,
+            plan_renews_at = ?, credit_balance_cents = ?, auto_renew = ?, updated_at = datetime('now')
+          WHERE id = ?`,
+    args: [
+      email,
+      emailNorm(email),
+      name,
+      planId(body.plan),
+      planStatus(body.plan_status),
+      String(body.plan_renews_at || "").trim().slice(0, 64) || null,
+      creditCents(body.credit_balance),
+      body.auto_renew ? 1 : 0,
+      id,
+    ],
+  });
+  res.redirect(`${BASE}/users/${encodeURIComponent(id)}?notice=updated`);
+}));
+
+adminRouter.post(`${BASE}/users/:id/delete`, asyncHandler(async (req, res) => {
+  if (!req.adminUser) return res.redirect(`${BASE}/login`);
+  const id = String(req.params.id || "");
+  await deleteUserCascade(id);
+  res.redirect(`${BASE}/users?notice=deleted`);
 }));

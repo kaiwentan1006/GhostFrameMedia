@@ -13,9 +13,15 @@ site stays a static Astro build.
 - **Download starts** (`POST /api/download`): visitor id, IP, and country.
 - **Desktop app events** (`POST /api/app/ping`): anonymous per-install id,
   event type, app version, OS version, CPU/GPU model, and RAM. No images, file
-  names, prompts, or output paths are sent.
+  names, prompts, or output paths are sent. The first event for an install is
+  canonicalized as `install` (and presence heartbeats also ensure an install
+  row exists), so a lost first ping does not drop an install count.
+  - **Live presence** (`POST /api/app/presence`): the persistent background
+    agent reports online/app-active/busy state, current mode/stage, running
+    apps, hardware, setup progress, update state, and service status every
+    ~45s. The admin Live page shows online/offline and active app sessions.
   - Disable in the app with `GHOSTFRAME_NO_TELEMETRY=1`.
-  - Override with `GHOSTFRAME_TELEMETRY_URL`.
+  - Override with `GHOSTFRAME_TELEMETRY_URL` / `GHOSTFRAME_PRESENCE_URL`.
 
 ## Production setup
 
@@ -91,6 +97,15 @@ invoice quote.
 Payment-history requests also require a short-lived bearer token. Localhost is
 not a reachable callback for the provider; sandbox tests need a public API URL.
 
+### Admin interface
+
+- `/ghostframemedia-admin` — overview dashboard (installs, app events, online
+  devices, active app sessions, traffic, recent activity).
+- `/ghostframemedia-admin/presence` — live device presence with online/offline
+  state, active mode, running apps, hardware, setup/update status and delete.
+- `/ghostframemedia-admin/users` — full user CRUD (create, search/read, edit
+  plan/status/credits/auto-renew, delete with related session/usage cleanup).
+
 ### Endpoints
 
 - `GET /api/auth/providers` — configured sign-in providers.
@@ -112,6 +127,8 @@ not a reachable callback for the provider; sandbox tests need a public API URL.
 - `POST /api/account/consume {mode, regenerate}` — enforces plan access and quota.
 - `POST /api/account/team/invite {email}` — creates a 7-day invite link.
 - `POST /api/account/team/accept {token}`; `DELETE /api/account/team/members/:userId`; `POST /api/account/team/leave`.
+- `POST /api/app/ping` — durable desktop install/launch/activity event (first launch canonicalized as install; duplicates ignored by `eventId`).
+- `POST /api/app/presence` — live device heartbeat (creates the install row if missing, upserts presence state, running apps, setup/update progress).
 
 ### Rules
 

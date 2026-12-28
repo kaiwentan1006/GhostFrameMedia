@@ -62,6 +62,42 @@ CREATE TABLE IF NOT EXISTS app_events (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS app_presence (
+  install_id TEXT PRIMARY KEY,
+  event_id TEXT,
+  app_version TEXT,
+  os_version TEXT,
+  cpu_model TEXT,
+  gpu_model TEXT,
+  ram_gb REAL,
+  disk_free_gb REAL,
+  online INTEGER NOT NULL DEFAULT 1,
+  app_running INTEGER NOT NULL DEFAULT 0,
+  app_active INTEGER NOT NULL DEFAULT 0,
+  busy INTEGER NOT NULL DEFAULT 0,
+  current_mode TEXT,
+  current_stage TEXT,
+  last_job_at TEXT,
+  last_job_ok INTEGER,
+  started_at TEXT,
+  service_running INTEGER NOT NULL DEFAULT 1,
+  service_version TEXT,
+  autostart_registered INTEGER NOT NULL DEFAULT 0,
+  update_state TEXT,
+  available_version TEXT,
+  background_setup_state TEXT,
+  background_setup_step TEXT,
+  background_setup_progress REAL,
+  installed_at TEXT,
+  last_active_at TEXT,
+  running_apps TEXT,
+  ip TEXT,
+  country TEXT,
+  first_seen TEXT NOT NULL DEFAULT (datetime('now')),
+  last_seen TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 -- GhostFrame accounts (the website + desktop app share these tables).
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
@@ -226,6 +262,9 @@ CREATE INDEX IF NOT EXISTS idx_visitors_created_at ON visitors(created_at);
 CREATE INDEX IF NOT EXISTS idx_downloads_created_at ON downloads(created_at);
 CREATE INDEX IF NOT EXISTS idx_app_events_install_id ON app_events(install_id);
 CREATE INDEX IF NOT EXISTS idx_app_events_created_at ON app_events(created_at);
+CREATE INDEX IF NOT EXISTS idx_app_events_install_type ON app_events(install_id, event_type);
+CREATE INDEX IF NOT EXISTS idx_app_presence_last_seen ON app_presence(last_seen);
+CREATE INDEX IF NOT EXISTS idx_app_presence_active ON app_presence(last_seen, app_active);
 CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_visitors_event_id ON visitors(event_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_downloads_event_id ON downloads(event_id);
